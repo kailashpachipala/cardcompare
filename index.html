@@ -304,6 +304,89 @@ table.cmp select{font-size:13px;padding:8px;border-radius:10px;min-height:40px}
 .golden li{margin:7px 0;font-size:14px;line-height:1.45}
 .checklist{background:var(--mint-soft);border:2px solid var(--mint-bright);border-radius:20px;padding:14px 16px;margin-bottom:12px;font-size:14.5px;line-height:1.6}
 .checklist b{font-family:'Baloo 2';font-size:15px;display:block;margin-bottom:4px}
+/* Earn table (Feature 1) */
+.earn-wrap{margin-top:12px}
+.earn-wrap .earn-h{font-family:'Baloo 2';font-weight:800;font-size:14px;margin:0 0 6px}
+table.earn{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+table.earn th,table.earn td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+table.earn th{font-family:'Baloo 2';font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+table.earn tr:last-child td{border-bottom:none}
+table.earn td.rate{font-weight:900;white-space:nowrap}
+table.earn td.zero{color:#D93A2B;font-weight:900}
+.earn-cap{font-size:12.5px;color:var(--ink2);font-weight:800;margin:6px 0 0;line-height:1.45}
+.earn-zero-line{font-size:13px;font-weight:800;line-height:1.5;background:#FFE3E0;border:1.5px solid #D93A2B;border-radius:12px;padding:9px 12px;margin-top:8px;color:#1A1714}
+.earn-unverified{font-size:13px;font-weight:800;line-height:1.5;background:var(--warn-bg);border:1.5px solid var(--warn-line);border-radius:12px;padding:9px 12px;margin-top:8px;color:#1A1714}
+/* Fees / milestones / lounge detail (Updates 3 & 4) */
+.fee-grid{margin-top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.fee-grid .fg-h{font-family:'Baloo 2';font-weight:800;font-size:14px;margin:0 0 4px}
+.fee-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px dashed var(--line);font-size:13.5px;line-height:1.4}
+.fee-row span{color:var(--ink2);font-weight:800;flex:none}
+.fee-row b{text-align:right;font-weight:900}
+.fee-row b.unverified{color:#7A5E00;font-weight:800}
+.detail-block{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;border:1.5px solid var(--line);background:var(--card);color:#1A1714}
+.detail-block .db-h{font-family:'Baloo 2';font-weight:800;font-size:14px;margin:0 0 6px}
+.detail-block ul{margin:4px 0 0;padding-left:18px}
+.detail-block li{margin:4px 0}
+.detail-block.lounge-yes{background:var(--mint-soft);border-color:var(--mint-bright)}
+.detail-block.lounge-no{background:var(--panel)}
+.detail-block .db-note{font-size:13px;font-weight:800;color:var(--ink2);line-height:1.5}
+.showcase.winner .fee-grid,.showcase.winner .detail-block{background:rgba(255,255,255,.55)}
+.showcase.winner .detail-block.lounge-yes{background:#D9FBE1}
+/* Explore search / filters / sort (Feature 2) */
+.search-input{width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;font:inherit;font-weight:800;font-size:16px;min-height:48px}
+.search-input:focus{outline:2px solid var(--mint-bright);outline-offset:1px}
+.exp-count{font-size:13.5px;font-weight:900;color:var(--ink);margin:0 0 10px}
+.exp-empty{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 16px;text-align:center;font-size:14.5px;line-height:1.5;margin-bottom:12px}
+/* Card Networks guide (Feature 2) */
+[data-net-jump]{cursor:pointer}
+.net-why{font-size:13px;font-weight:800;line-height:1.45;background:var(--panel);border-radius:12px;padding:8px 12px;margin-top:8px;color:var(--ink)}
+.showcase.winner .net-why{background:rgba(255,255,255,.55)}
+.net-detail{margin-top:10px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5}
+.net-detail .nd-link{color:var(--mint-bright);font-weight:900}
+.principle{background:#141210;color:#FAF7F0;border-radius:20px;padding:16px 18px;font-size:15px;line-height:1.55;margin-bottom:14px}
+.principle b{font-family:'Baloo 2';font-size:16px}
+.diff-strip{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:14px}
+.diff-strip .ds-row{display:flex;gap:10px;padding:7px 0;border-top:1.5px dashed var(--line);font-size:14px;line-height:1.45}
+.diff-strip .ds-row:first-of-type{border-top:none}
+.diff-strip .ds-k{font-family:'Baloo 2';font-weight:800;flex:none;width:118px}
+.fit-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.fit-chips button{border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:900;font-size:13px;padding:9px 14px;min-height:44px}
+.fit-chips button.on{background:#141210;color:#FAF7F0;border-color:#141210}
+.fit-reason{background:var(--mint-soft);border:2px solid var(--mint-bright);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5;font-weight:800;margin-bottom:14px;display:none}
+.fit-reason.show{display:block}
+.net-card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;scroll-margin-top:14px;transition:outline-color .3s}
+.net-card.fit-on{outline:3px solid var(--mint-bright);outline-offset:2px}
+.net-card.flash{outline:3px solid var(--mint-bright);outline-offset:2px;background:var(--mint-soft)}
+.net-card .net-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.net-card h3{margin:0;font-size:22px;line-height:1.15}
+.rec-badge{font-size:11px;font-weight:900;border-radius:999px;padding:5px 10px;text-transform:uppercase;letter-spacing:.04em;flex:none}
+.rec-vhigh{background:var(--mint);color:#1A1714}
+.rec-mod{background:var(--yellow);color:#1A1714}
+.rec-lim{background:#FFD6A5;color:#1A1714}
+.net-for{font-size:14px;line-height:1.5;margin:8px 0 0}
+table.tiers{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+table.tiers th,table.tiers td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+table.tiers th{font-family:'Baloo 2';font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);background:var(--panel)}
+table.tiers tr:last-child td{border-bottom:none}
+table.tiers td.tn{font-weight:900;white-space:nowrap}
+.net-note{font-size:13px;font-weight:800;line-height:1.5;background:var(--warn-bg);border:1.5px solid var(--warn-line);border-radius:12px;padding:9px 12px;margin-top:10px}
+.layers{background:#141210;color:#FAF7F0;border-radius:20px;padding:16px 18px;margin-bottom:14px}
+.layers .layer{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;margin-top:10px}
+.layers .layer b{font-family:'Baloo 2';font-size:15px;display:block}
+.layers .layer .lx{font-size:20px;font-family:'Baloo 2';font-weight:800;letter-spacing:.03em}
+.layers p{font-size:14px;line-height:1.55}
+.layers .rec-line{font-size:14.5px;line-height:1.55;font-weight:900;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;margin-top:12px}
+.distinct-note{background:var(--warn-bg);border:2px solid var(--warn-line);border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.55;margin-bottom:14px}
+.distinct-note b{font-family:'Baloo 2';font-size:15px}
+table.beninf{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
+table.beninf th,table.beninf td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+table.beninf th{font-family:'Baloo 2';font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);background:var(--panel)}
+table.beninf tr:last-child td{border-bottom:none}
+table.beninf td.bn{font-weight:900;white-space:nowrap}
+.home-net-entry{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin:14px 0 6px}
+.home-net-entry b{font-family:'Baloo 2';font-size:17px;display:block;margin-bottom:2px}
+.home-net-entry span{font-size:13.5px;color:var(--ink2);line-height:1.45;display:block;font-weight:700;margin-bottom:10px}
+.bottomnav button{font-size:10.5px;padding:10px 2px}
 </style>
 </head>
 <body>
@@ -342,6 +425,11 @@ table.cmp select{font-size:13px;padding:8px;border-radius:10px;min-height:40px}
         <li>One card at a time for beginners</li>
         <li>The 50-day rule: pay in full = ₹0 interest</li>
       </ol>
+    </div>
+    <div class="home-net-entry">
+      <b>🌐 Card Networks — Visa, RuPay, Mastercard &amp; more</b>
+      <span>The name printed on your card decides where it works, whether it links to UPI, and which tier perks it can offer. See all 7 networks, their tiers, and which one fits you.</span>
+      <button type="button" class="cta secondary small" id="btn-networks-home">Open the Card Networks guide →</button>
     </div>
     <h3 class="baloo" style="font-size:20px;margin:18px 0 4px">How it works</h3>
     <ol class="steps">
@@ -477,6 +565,45 @@ table.cmp select{font-size:13px;padding:8px;border-radius:10px;min-height:40px}
       <button type="button" data-tier-exp="super">Super Premium</button>
     </div>
     <p class="sub" id="upi-filter-note" style="display:none">Showing only RuPay cards that link to GPay / PhonePe and earn on UPI. Debit-card UPI earns ₹0.</p>
+    <div class="field" style="margin-bottom:10px">
+      <label for="exp-search">Search cards</label>
+      <input type="search" class="search-input" id="exp-search" placeholder="Type a card or bank name — e.g. Swiggy" autocomplete="off">
+    </div>
+    <div class="tier-row" role="group" aria-label="Extra filters">
+      <button type="button" id="filter-lounge">✈️ Lounge access</button>
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label>Reward type</label>
+      <div class="seg" id="exp-rtype-seg">
+        <button type="button" data-rtype="all" class="on">All</button>
+        <button type="button" data-rtype="cashback">Cashback</button>
+        <button type="button" data-rtype="points">Points</button>
+        <button type="button" data-rtype="miles">Miles</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label>Network</label>
+      <div class="seg" id="exp-network-seg" style="flex-wrap:wrap">
+        <button type="button" data-netfilter="all" class="on">All</button>
+        <button type="button" data-netfilter="visa">Visa</button>
+        <button type="button" data-netfilter="mastercard">Mastercard</button>
+        <button type="button" data-netfilter="rupay">RuPay</button>
+        <button type="button" data-netfilter="amex">Amex</button>
+        <button type="button" data-netfilter="diners">Diners</button>
+        <button type="button" data-netfilter="discover">Discover</button>
+        <button type="button" data-netfilter="jcb">JCB</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label for="exp-sort">Sort cards by</label>
+      <select id="exp-sort">
+        <option value="net" selected>Best net saving</option>
+        <option value="fee">Lowest annual fee</option>
+        <option value="rate">Highest reward rate</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+    <p class="exp-count" id="exp-count" aria-live="polite"></p>
     <div id="bank-list"></div>
     <div id="slice-spotlight" style="margin-top:26px">
       <div class="kicker">Special · Not one of the 16 banks</div>
@@ -491,7 +618,8 @@ table.cmp select{font-size:13px;padding:8px;border-radius:10px;min-height:40px}
           </div><div class="cc-shadow"></div>
         </div>
         <div class="bank-head" style="margin-top:14px"><span class="logo-tile" style="background:#6C2BD9;font-size:11px" aria-hidden="true">slice</span><div><h3 class="sc-name" style="margin:0">slice UPI Credit Card</h3><div class="sc-bank">slice Small Finance Bank · Everyday &amp; UPI</div></div></div>
-        <div class="badges" style="margin:10px 0 0"><span class="badge tier-free">₹0 FREE</span><span class="badge upi">📱 UPI Ready</span><span class="badge net">RuPay</span></div>
+        <div class="badges" style="margin:10px 0 0"><span class="badge tier-free">₹0 FREE</span><span class="badge upi">📱 UPI Ready</span><span class="badge net" data-net-jump="RuPay" role="button" title="About the RuPay network">RuPay →</span></div>
+        <div class="net-why">🌐 <b>RuPay:</b> Links to UPI — pay any QR with this card</div>
         <ul class="benefits">
           <li><span class="tick">✓</span><span>1% cashback (monies) on everyday spends</span></li>
           <li><span class="tick">✓</span><span>Pay in 3 for free — split purchases of ₹2,000+ into 3 parts, no extra cost</span></li>
@@ -506,7 +634,140 @@ table.cmp select{font-size:13px;padding:8px;border-radius:10px;min-height:40px}
     </div>
   </section>
 
-  <p class="foot-note" style="margin-top:22px">Rates last verified Nov 2026 — confirm on the official bank site before applying.<br>No personal data, no CIBIL score, ever.</p>
+  <!-- ============ VIEW: NETWORKS ============ -->
+  <section class="view" id="view-networks">
+    <div class="kicker">Beginner guide</div>
+    <h2 class="section-h baloo">Card Networks</h2>
+    <p class="sub">Every card carries a network name — Visa, RuPay, Mastercard and the rest. That name decides where the card works, whether it can link to UPI, and the level of perks its tier can offer.</p>
+    <div class="principle"><b>First, the big idea</b><br>These names are not just fancy names. They represent different levels of services, benefits, privileges and eligibility within a card network. But the network tier does not automatically determine the card's actual benefits — the issuing bank decides many of those.</div>
+
+    <h3 class="baloo" style="font-size:20px;margin:16px 0 8px">Differences that matter</h3>
+    <div class="diff-strip">
+      <div class="ds-row"><span class="ds-k">📱 UPI</span><span>Only RuPay — RuPay is the only network whose credit cards link to UPI.</span></div>
+      <div class="ds-row"><span class="ds-k">✈️ Abroad</span><span>Visa / Mastercard best, RuPay weakest.</span></div>
+      <div class="ds-row"><span class="ds-k">🇮🇳 In India</span><span>Accepted everywhere in India: Visa / Mastercard / RuPay. Amex and Diners only at bigger stores.</span></div>
+      <div class="ds-row"><span class="ds-k">💰 Fees</span><span>The bank sets the annual fee, not the network — but RuPay cards tend to be cheaper or free.</span></div>
+    </div>
+
+    <h3 class="baloo" style="font-size:20px;margin:16px 0 4px">Which network fits you?</h3>
+    <p class="sub" style="margin-bottom:10px">Tap what sounds like you — the matching networks light up below.</p>
+    <div class="fit-chips" role="group" aria-label="Which network fits you">
+      <button type="button" data-fit="upi">📱 I pay by UPI a lot</button>
+      <button type="button" data-fit="abroad">✈️ I travel abroad</button>
+      <button type="button" data-fit="lounge">🛋️ I want airport lounges</button>
+      <button type="button" data-fit="premium">💎 I want premium rewards</button>
+      <button type="button" data-fit="india">🏠 I mostly spend in India</button>
+    </div>
+    <div class="fit-reason" id="fit-reason" aria-live="polite"></div>
+
+    <h3 class="baloo" style="font-size:20px;margin:16px 0 8px">The 3 layers — read any card correctly</h3>
+    <div class="layers">
+      <div class="layer"><b>Layer 1 — Payment network</b><span class="lx">VISA</span><p style="margin:4px 0 0">Determines the payment network and its associated tier benefits.</p></div>
+      <div class="layer"><b>Layer 2 — Network tier</b><span class="lx">SIGNATURE</span><p style="margin:4px 0 0">Defines the network's category of privileges.</p></div>
+      <div class="layer"><b>Layer 3 — Bank-issued card</b><span class="lx">HDFC / ICICI / SBI</span><p style="margin:4px 0 0">Determines the actual product, fees, rewards, eligibility and many benefits.</p></div>
+      <p style="margin:12px 0 0">Visa Signature doesn't mean every Visa Signature card has identical lounge access.<br>Mastercard World Elite doesn't mean every issuer offers identical rewards.<br>RuPay Select doesn't automatically mean unlimited lounge access.</p>
+      <div class="rec-line">"Learn the difference between payment networks, network tiers, bank card variants and credit card categories before comparing individual credit cards. Otherwise, you'll end up comparing completely different things."</div>
+    </div>
+
+    <h3 class="baloo" style="font-size:20px;margin:16px 0 8px">What benefits do these tiers actually influence?</h3>
+    <table class="beninf">
+      <tr><th>Benefit</th><th>What it means</th></tr>
+      <tr><td class="bn">Airport lounges</td><td>Access to selected airport lounges</td></tr>
+      <tr><td class="bn">Concierge</td><td>Assistance with travel, dining and reservations</td></tr>
+      <tr><td class="bn">Travel insurance</td><td>Coverage subject to policy conditions</td></tr>
+      <tr><td class="bn">Hotel privileges</td><td>Upgrades, discounts and special offers</td></tr>
+      <tr><td class="bn">Dining offers</td><td>Restaurant discounts and experiences</td></tr>
+      <tr><td class="bn">Shopping offers</td><td>Merchant discounts and purchase benefits</td></tr>
+      <tr><td class="bn">Rewards</td><td>Points, miles or cashback</td></tr>
+      <tr><td class="bn">Global assistance</td><td>Emergency assistance while travelling</td></tr>
+    </table>
+
+    <h3 class="baloo" style="font-size:20px;margin:16px 0 8px">The 7 networks in India</h3>
+
+    <article class="net-card" id="net-visa" data-netcard="visa">
+      <div class="net-head"><h3>Visa</h3><span class="rec-badge rec-vhigh">Recognition in India · Very high</span></div>
+      <p class="net-for"><b>What it's for:</b> Works almost everywhere in India and abroad; the safe all-rounder most banks issue.</p>
+      <table class="tiers"><tr><th>Tier</th><th>What it generally means</th></tr>
+        <tr><td class="tn">Classic</td><td>Basic everyday payments</td></tr>
+        <tr><td class="tn">Gold</td><td>Entry-level additional privileges</td></tr>
+        <tr><td class="tn">Platinum</td><td>Enhanced lifestyle and travel benefits</td></tr>
+        <tr><td class="tn">Signature</td><td>Premium travel, lifestyle and concierge benefits</td></tr>
+        <tr><td class="tn">Infinite</td><td>Visa's highest mainstream premium tier</td></tr>
+      </table>
+    </article>
+
+    <article class="net-card" id="net-mastercard" data-netcard="mastercard">
+      <div class="net-head"><h3>Mastercard</h3><span class="rec-badge rec-vhigh">Recognition in India · Very high</span></div>
+      <p class="net-for"><b>What it's for:</b> Same as Visa in practice — accepted almost everywhere in India and abroad.</p>
+      <table class="tiers"><tr><th>Tier</th><th>What it generally means</th></tr>
+        <tr><td class="tn">Standard</td><td>Basic everyday payments</td></tr>
+        <tr><td class="tn">Gold</td><td>Additional privileges</td></tr>
+        <tr><td class="tn">Platinum</td><td>Enhanced travel and lifestyle benefits</td></tr>
+        <tr><td class="tn">World</td><td>Premium travel and lifestyle experiences</td></tr>
+        <tr><td class="tn">World Elite</td><td>High-end travel, dining and lifestyle privileges</td></tr>
+      </table>
+    </article>
+
+    <article class="net-card" id="net-rupay" data-netcard="rupay">
+      <div class="net-head"><h3>RuPay</h3><span class="rec-badge rec-vhigh">Recognition in India · Very high</span></div>
+      <p class="net-for"><b>What it's for:</b> India's own network; works across India; the ONLY network whose credit cards link to UPI (scan any UPI QR and pay from the credit card); often lifetime-free.</p>
+      <table class="tiers"><tr><th>Tier</th><th>What it generally means</th></tr>
+        <tr><td class="tn">Classic</td><td>Basic domestic card</td></tr>
+        <tr><td class="tn">Platinum</td><td>Additional lifestyle and insurance benefits</td></tr>
+        <tr><td class="tn">Select</td><td>Premium lifestyle, travel and wellness benefits</td></tr>
+        <tr><td class="tn">RuPay Credit on UPI</td><td>A payment capability, not a premium tier — eligible RuPay credit cards link to UPI apps</td></tr>
+      </table>
+      <div class="net-note">RuPay also supports eligible credit cards linked to UPI — that is a payment capability, not a premium tier.</div>
+    </article>
+
+    <article class="net-card" id="net-amex" data-netcard="amex">
+      <div class="net-head"><h3>American Express (Amex)</h3><span class="rec-badge rec-mod">Recognition in India · Moderate</span></div>
+      <p class="net-for"><b>What it's for:</b> Premium rewards and lounges, but many small shops in India don't accept it and fees run higher.</p>
+      <table class="tiers"><tr><th>Tier</th><th>What it generally means</th></tr>
+        <tr><td class="tn">Green</td><td>Entry-level membership and rewards</td></tr>
+        <tr><td class="tn">Gold</td><td>Enhanced rewards and lifestyle benefits</td></tr>
+        <tr><td class="tn">Platinum</td><td>Premium travel, hotels and lounge privileges</td></tr>
+        <tr><td class="tn">Centurion</td><td>Invitation-only ultra-premium membership</td></tr>
+      </table>
+    </article>
+
+    <article class="net-card" id="net-diners" data-netcard="diners">
+      <div class="net-head"><h3>Diners Club International</h3><span class="rec-badge rec-lim">Recognition in India · Limited</span></div>
+      <p class="net-for"><b>What it's for:</b> Premium and lounge-heavy, but the lowest acceptance in India.</p>
+      <table class="tiers"><tr><th>Tier</th><th>What it generally means</th></tr>
+        <tr><td class="tn">Club Rewards</td><td>Rewards-focused offering</td></tr>
+        <tr><td class="tn">International</td><td>International payment and travel privileges</td></tr>
+        <tr><td class="tn">Club Black</td><td>Premium travel and lifestyle benefits</td></tr>
+      </table>
+    </article>
+
+    <article class="net-card" id="net-discover" data-netcard="discover">
+      <div class="net-head"><h3>Discover</h3><span class="rec-badge rec-lim">Recognition in India · Limited</span></div>
+      <p class="net-for"><b>What it's for:</b> Mainly an international network; barely present in India. Its card family is called Discover it.</p>
+      <table class="tiers"><tr><th>Card type</th><th>What it generally means</th></tr>
+        <tr><td class="tn">Discover it Cash Back</td><td>Cashback-focused</td></tr>
+        <tr><td class="tn">Discover it Miles</td><td>Travel rewards</td></tr>
+        <tr><td class="tn">Discover it Chrome</td><td>Fuel and restaurant rewards</td></tr>
+        <tr><td class="tn">Discover it Student</td><td>Student-oriented credit card</td></tr>
+      </table>
+    </article>
+
+    <article class="net-card" id="net-jcb" data-netcard="jcb">
+      <div class="net-head"><h3>JCB</h3><span class="rec-badge rec-lim">Recognition in India · Limited</span></div>
+      <p class="net-for"><b>What it's for:</b> Mainly an international network (Japan-led); barely present in India.</p>
+      <table class="tiers"><tr><th>Tier</th><th>What it generally means</th></tr>
+        <tr><td class="tn">JCB Standard</td><td>Everyday payments</td></tr>
+        <tr><td class="tn">Gold</td><td>Additional travel and lifestyle privileges</td></tr>
+        <tr><td class="tn">Platinum</td><td>Premium travel and concierge benefits</td></tr>
+        <tr><td class="tn">Ultimate</td><td>Higher-end privileges in selected markets</td></tr>
+      </table>
+    </article>
+
+    <div class="distinct-note"><b>⚠️ Don't mix up tiers and bank cards</b><br>These are network product tiers, not bank card variants. Visa Infinite and Mastercard World Elite are not necessarily issued by every Indian bank, and some Discover and JCB variants are primarily international products. Don't confuse network tiers with bank card variants — for example, HDFC Regalia Gold is a bank-issued card product, while Visa Signature is its payment-network tier.</div>
+    <button type="button" class="cta" data-nav="spend">Find my card →</button>
+  </section>
+
+  <p class="foot-note" style="margin-top:22px">Rates last verified Dec 2026 — confirm on the official bank site before applying.<br>No personal data, no CIBIL score, ever.</p>
 </div>
 
 <nav class="bottomnav" aria-label="Main">
@@ -515,6 +776,7 @@ table.cmp select{font-size:13px;padding:8px;border-radius:10px;min-height:40px}
   <button type="button" class="centre" data-nav="spend">Find My Card</button>
   <button type="button" data-nav="compare">⚖️ Compare</button>
   <button type="button" data-nav="result">⭐ Result</button>
+  <button type="button" data-nav="networks">🌐 Networks</button>
 </nav>
 
 <script>
@@ -540,30 +802,62 @@ var BANKS = [
 var BANK_FALLBACK = {federal:{id:"federal",name:"Federal Bank",type:"private",color:"#003087",ini:"FED",portal:"https://www.federalbank.co.in/"}};
 /* rates: [shopping, dining, fuel, travel, everyday] */
 var CARDS = [
- {id:"sbi-cashback",bank:"sbi",name:"Cashback SBI Card",network:"Visa",category:"Online Shopping & Cashback",fee:999,waiver:200000,apr:42,rates:[.05,.01,0,.05,.01],cap:5000,minInc:300000,fd:0,upi:false,url:"https://www.sbicard.com/en/personal/credit-cards.html"},
- {id:"sbi-simplyclick",bank:"sbi",name:"SimplyCLICK SBI Card",network:"Visa",category:"Starter & Online Shopping",fee:499,waiver:100000,apr:42,rates:[.025,.0125,0,.0125,.005],cap:2500,minInc:250000,fd:0,upi:false,url:"https://www.sbicard.com/en/personal/credit-cards.html"},
- {id:"sbi-bpcl-octane",bank:"sbi",name:"BPCL SBI Card Octane",network:"Visa",category:"Fuel & Commute",fee:1499,waiver:200000,apr:42,rates:[.01,.025,.0625,.01,.025],cap:2500,minInc:300000,fd:0,upi:false,url:"https://www.sbicard.com/en/personal/credit-cards.html"},
- {id:"hdfc-millennia",bank:"hdfc",name:"HDFC Millennia Credit Card",network:"Visa",category:"Online Shopping & Cashback",fee:1000,waiver:100000,apr:45,rates:[.05,.05,0,.01,.01],cap:1000,minInc:300000,fd:0,upi:false,url:"https://www.hdfc.bank.in/credit-cards/millennia-credit-card/fees-and-charges"},
- {id:"hdfc-regalia-gold",bank:"hdfc",name:"HDFC Regalia Gold Credit Card",network:"Visa",category:"Travel & Lifestyle",fee:2500,waiver:400000,apr:45,rates:[.0133,.0133,0,.0133,.0133],cap:99999,minInc:1200000,fd:0,upi:false,url:"https://www.hdfc.bank.in/credit-cards"},
- {id:"hdfc-swiggy",bank:"hdfc",name:"Swiggy HDFC Bank Credit Card",network:"Visa",category:"Online Shopping & Cashback",fee:500,waiver:200000,apr:45,rates:[.05,.10,0,.01,.01],cap:1500,minInc:300000,fd:0,upi:false,url:"https://www.hdfc.bank.in/credit-cards"},
- {id:"hdfc-tataneu-infinity",bank:"hdfc",name:"Tata Neu Infinity HDFC Bank Credit Card",network:"RuPay",category:"Everyday & UPI",fee:1499,waiver:300000,apr:45,rates:[.02,.015,0,.015,.03],cap:2000,minInc:600000,fd:0,upi:true,url:"https://www.hdfc.bank.in/credit-cards"},
- {id:"icici-amazon-pay",bank:"icici",name:"Amazon Pay ICICI Bank Credit Card",network:"Visa",category:"Online Shopping & Lifetime Free",fee:0,waiver:0,apr:45,rates:[.05,.01,.01,.01,.01],cap:99999,minInc:300000,fd:0,upi:false,url:"https://www.icici.bank.in/personal-banking/cards/credit-card"},
- {id:"icici-coral",bank:"icici",name:"ICICI Bank Coral Credit Card",network:"RuPay",category:"Everyday & UPI",fee:500,waiver:150000,apr:45,rates:[.005,.005,0,.005,.005],cap:99999,minInc:300000,fd:0,upi:true,url:"https://www.icici.bank.in/personal-banking/cards/credit-card"},
- {id:"axis-ace",bank:"axis",name:"Axis Bank ACE Credit Card",network:"Visa",category:"Everyday Bills & Cashback",fee:499,waiver:200000,apr:52.86,rates:[.02,.04,0,.01,.02],cap:99999,minInc:300000,fd:0,upi:false,url:"https://www.axis.bank.in/cards/credit-card"},
- {id:"axis-flipkart",bank:"axis",name:"Flipkart Axis Bank Credit Card",network:"Visa",category:"Online Shopping & Cashback",fee:500,waiver:350000,apr:43.2,rates:[.05,.04,0,.05,.01],cap:99999,minInc:300000,fd:0,upi:false,url:"https://www.axis.bank.in/cards/credit-card"},
- {id:"bob-eterna",bank:"bob",name:"BOBCARD Eterna Credit Card",network:"Visa",category:"Travel & Lifestyle",fee:2499,waiver:800000,apr:39,rates:[.015,.015,0,.015,.015],cap:99999,minInc:1200000,fd:0,upi:false,url:"https://www.bobcard.co.in/"},
- {id:"pnb-rupay-platinum",bank:"pnb",name:"PNB RuPay Platinum Credit Card",network:"RuPay",category:"First Card & UPI",fee:0,waiver:0,apr:35.4,rates:[.005,.005,0,.005,.005],cap:99999,minInc:250000,fd:0,upi:true,url:"https://creditcard.pnb.bank.in/types5.html"},
- {id:"union-rupay-select",bank:"union",name:"Union Bank RuPay Select Credit Card",network:"RuPay",category:"Travel & Everyday UPI",fee:499,waiver:100000,apr:35.4,rates:[.01,.01,0,.01,.01],cap:99999,minInc:300000,fd:0,upi:true,url:"https://www.unionbankofindia.bank.in/en/listing/credit-cards"},
- {id:"canara-rupay-platinum",bank:"canara",name:"Canara Bank RuPay Platinum Credit Card",network:"RuPay",category:"First Card & Low Interest",fee:0,waiver:0,apr:30,rates:[.005,.005,0,.005,.005],cap:99999,minInc:250000,fd:0,upi:true,url:"https://www.canarabank.bank.in/credit-cards"},
- {id:"boi-rupay-platinum",bank:"boi",name:"BOI RuPay Platinum Credit Card",network:"RuPay",category:"First Card & Everyday",fee:0,waiver:0,apr:30,rates:[.005,.005,0,.005,.005],cap:99999,minInc:250000,fd:0,upi:true,url:"https://bankofindia.bank.in/credit-card"},
- {id:"cbi-aspire",bank:"cbi",name:"Central Bank Visa Aspire Credit Card",network:"Visa",category:"First Card / FD-Secured",fee:0,waiver:0,apr:18,rates:[.005,.005,0,.005,.005],cap:99999,minInc:0,fd:10000,upi:false,url:"https://centralbank.bank.in/en/credit-cards"},
- {id:"kotak-league-platinum",bank:"kotak",name:"Kotak League Platinum Credit Card",network:"Visa",category:"Everyday & Movies",fee:499,waiver:0,apr:40,rates:[.01,.01,0,.01,.01],cap:99999,minInc:300000,fd:0,upi:false,url:"https://www.kotak.bank.in/en/personal-banking/cards/credit-cards.html"},
- {id:"idfc-millennia",bank:"idfc",name:"IDFC FIRST Millennia Credit Card",network:"Visa",category:"Lifetime Free & Everyday",fee:0,waiver:0,apr:30,rates:[.015,.015,0,.015,.015],cap:99999,minInc:300000,fd:0,upi:true,url:"https://www.idfcfirst.bank.in/credit-card"},
- {id:"idfc-wow",bank:"idfc",name:"IDFC FIRST WOW! Credit Card",network:"RuPay",category:"First Card / FD-Secured",fee:0,waiver:0,apr:30,rates:[.0067,.0067,0,.0067,.0067],cap:99999,minInc:0,fd:10000,upi:true,url:"https://www.idfcfirst.bank.in/credit-card/wow"},
- {id:"federal-scapia",bank:"federal",name:"Scapia Federal Bank Credit Card",network:"RuPay",category:"Lifetime Free & Travel",fee:0,waiver:0,apr:41.9,rates:[.01,.01,0,.04,.01],cap:99999,minInc:300000,fd:0,upi:true,url:"https://www.federalbank.co.in/"},
- {id:"yes-kiwi",bank:"yesbank",name:"Kiwi YES BANK RuPay Credit Card",network:"RuPay",category:"Everyday & UPI",fee:0,waiver:0,apr:47.9,rates:[.005,.015,0,.005,.015],cap:99999,minInc:250000,fd:0,upi:true,url:"https://www.yes.bank.in/"},
- {id:"rbl-indianoil-xtra",bank:"rbl",name:"IndianOil RBL Bank XTRA Credit Card",network:"Visa",category:"Fuel & Commute",fee:1500,waiver:275000,apr:47.9,rates:[.005,.005,.05,.005,.01],cap:1000,minInc:300000,fd:0,upi:false,url:"https://www.rbl.bank.in/"}
+ {id:"sbi-cashback",bank:"sbi",name:"Cashback SBI Card",network:"Visa",category:"Online Shopping & Cashback",fee:999,waiver:200000,apr:42,rates:[.05,.01,0,.05,.01],cap:5000,minInc:300000,fd:0,upi:false,rtype:"cashback",lounge:false,url:"https://www.sbicard.com/en/personal/credit-cards.html"},
+ {id:"sbi-simplyclick",bank:"sbi",name:"SimplyCLICK SBI Card",network:"Visa",category:"Starter & Online Shopping",fee:499,waiver:100000,apr:42,rates:[.025,.0125,0,.0125,.005],cap:2500,minInc:250000,fd:0,upi:false,rtype:"points",lounge:false,url:"https://www.sbicard.com/en/personal/credit-cards.html"},
+ {id:"sbi-bpcl-octane",bank:"sbi",name:"BPCL SBI Card Octane",network:"Visa",category:"Fuel & Commute",fee:1499,waiver:200000,apr:42,rates:[.01,.025,.0625,.01,.025],cap:2500,minInc:300000,fd:0,upi:false,rtype:"points",lounge:true,url:"https://www.sbicard.com/en/personal/credit-cards.html"},
+ {id:"hdfc-millennia",bank:"hdfc",name:"HDFC Millennia Credit Card",network:"Visa",category:"Online Shopping & Cashback",fee:1000,waiver:100000,apr:45,rates:[.05,.05,0,.01,.01],cap:1000,minInc:300000,fd:0,upi:false,rtype:"cashback",lounge:false,url:"https://www.hdfc.bank.in/credit-cards/millennia-credit-card/fees-and-charges"},
+ {id:"hdfc-regalia-gold",bank:"hdfc",name:"HDFC Regalia Gold Credit Card",network:"Visa",category:"Travel & Lifestyle",fee:2500,waiver:400000,apr:45,rates:[.0133,.0133,0,.0133,.0133],cap:99999,minInc:1200000,fd:0,upi:false,rtype:"points",lounge:true,url:"https://www.hdfc.bank.in/credit-cards"},
+ {id:"hdfc-swiggy",bank:"hdfc",name:"Swiggy HDFC Bank Credit Card",network:"Visa",category:"Online Shopping & Cashback",fee:500,waiver:200000,apr:45,rates:[.05,.10,0,.01,.01],cap:1500,minInc:300000,fd:0,upi:false,rtype:"cashback",lounge:false,url:"https://www.hdfc.bank.in/credit-cards"},
+ {id:"hdfc-tataneu-infinity",bank:"hdfc",name:"Tata Neu Infinity HDFC Bank Credit Card",network:"RuPay",category:"Everyday & UPI",fee:1499,waiver:300000,apr:45,rates:[.02,.015,0,.015,.03],cap:2000,minInc:600000,fd:0,upi:true,rtype:"points",lounge:true,url:"https://www.hdfc.bank.in/credit-cards"},
+ {id:"icici-amazon-pay",bank:"icici",name:"Amazon Pay ICICI Bank Credit Card",network:"Visa",category:"Online Shopping & Lifetime Free",fee:0,waiver:0,apr:45,rates:[.05,.01,.01,.01,.01],cap:99999,minInc:300000,fd:0,upi:false,rtype:"cashback",lounge:false,url:"https://www.icici.bank.in/personal-banking/cards/credit-card"},
+ {id:"icici-coral",bank:"icici",name:"ICICI Bank Coral Credit Card",network:"RuPay",category:"Everyday & UPI",fee:500,waiver:150000,apr:45,rates:[.005,.005,0,.005,.005],cap:99999,minInc:300000,fd:0,upi:true,rtype:"points",lounge:false,url:"https://www.icici.bank.in/personal-banking/cards/credit-card"},
+ {id:"axis-ace",bank:"axis",name:"Axis Bank ACE Credit Card",network:"Visa",category:"Everyday Bills & Cashback",fee:499,waiver:200000,apr:52.86,rates:[.02,.04,0,.01,.02],cap:99999,minInc:300000,fd:0,upi:false,rtype:"cashback",lounge:false,url:"https://www.axis.bank.in/cards/credit-card"},
+ {id:"axis-flipkart",bank:"axis",name:"Flipkart Axis Bank Credit Card",network:"Visa",category:"Online Shopping & Cashback",fee:500,waiver:350000,apr:43.2,rates:[.05,.04,0,.05,.01],cap:99999,minInc:300000,fd:0,upi:false,rtype:"cashback",lounge:false,url:"https://www.axis.bank.in/cards/credit-card"},
+ {id:"bob-eterna",bank:"bob",name:"BOBCARD Eterna Credit Card",network:"Visa",category:"Travel & Lifestyle",fee:2499,waiver:800000,apr:39,rates:[.015,.015,0,.015,.015],cap:99999,minInc:1200000,fd:0,upi:false,rtype:"points",lounge:true,url:"https://www.bobcard.co.in/"},
+ {id:"pnb-rupay-platinum",bank:"pnb",name:"PNB RuPay Platinum Credit Card",network:"RuPay",category:"First Card & UPI",fee:0,waiver:0,apr:35.4,rates:[.005,.005,0,.005,.005],cap:99999,minInc:250000,fd:0,upi:true,rtype:"points",lounge:false,url:"https://creditcard.pnb.bank.in/types5.html"},
+ {id:"union-rupay-select",bank:"union",name:"Union Bank RuPay Select Credit Card",network:"RuPay",category:"Travel & Everyday UPI",fee:550,waiver:100000,apr:35.4,rates:[.01,.01,0,.01,.01],cap:99999,minInc:300000,fd:0,upi:true,rtype:"points",lounge:true,url:"https://www.unionbankofindia.bank.in/en/listing/credit-cards"},
+ {id:"canara-rupay-platinum",bank:"canara",name:"Canara Bank RuPay Platinum Credit Card",network:"RuPay",category:"First Card & Low Interest",fee:0,waiver:0,apr:30,rates:[.005,.005,0,.005,.005],cap:99999,minInc:250000,fd:0,upi:true,rtype:"points",lounge:false,url:"https://www.canarabank.bank.in/credit-cards"},
+ {id:"boi-rupay-platinum",bank:"boi",name:"BOI RuPay Platinum Credit Card",network:"RuPay",category:"First Card & Everyday",fee:0,waiver:0,apr:30,rates:[.005,.005,0,.005,.005],cap:99999,minInc:250000,fd:0,upi:true,rtype:"points",lounge:false,url:"https://bankofindia.bank.in/credit-card"},
+ {id:"cbi-aspire",bank:"cbi",name:"Central Bank Visa Aspire Credit Card",network:"Visa",category:"First Card / FD-Secured",fee:0,waiver:0,apr:18,rates:[.005,.005,0,.005,.005],cap:99999,minInc:0,fd:10000,upi:false,rtype:"points",lounge:false,url:"https://centralbank.bank.in/en/credit-cards"},
+ {id:"kotak-league-platinum",bank:"kotak",name:"Kotak League Platinum Credit Card",network:"Visa",category:"Everyday & Movies",fee:499,waiver:0,apr:40,rates:[.01,.01,0,.01,.01],cap:99999,minInc:300000,fd:0,upi:false,rtype:"points",lounge:false,url:"https://www.kotak.bank.in/en/personal-banking/cards/credit-cards.html"},
+ {id:"idfc-millennia",bank:"idfc",name:"IDFC FIRST Millennia Credit Card",network:"Visa",category:"Lifetime Free & Everyday",fee:0,waiver:0,apr:30,rates:[.015,.015,0,.015,.015],cap:99999,minInc:300000,fd:0,upi:false,rtype:"points",lounge:false,url:"https://www.idfcfirst.bank.in/credit-card"},
+ {id:"idfc-wow",bank:"idfc",name:"IDFC FIRST WOW! Credit Card",network:"RuPay",category:"First Card / FD-Secured",fee:0,waiver:0,apr:30,rates:[.0067,.0067,0,.0067,.0067],cap:99999,minInc:0,fd:10000,upi:true,rtype:"points",lounge:false,url:"https://www.idfcfirst.bank.in/credit-card/wow"},
+ {id:"federal-scapia",bank:"federal",name:"Scapia Federal Bank Credit Card",network:"RuPay",category:"Lifetime Free & Travel",fee:0,waiver:0,apr:41.9,rates:[.01,.01,0,.04,.01],cap:99999,minInc:300000,fd:0,upi:true,rtype:"miles",lounge:true,url:"https://www.federalbank.co.in/"},
+ {id:"yes-kiwi",bank:"yesbank",name:"Kiwi YES BANK RuPay Credit Card",network:"RuPay",category:"Everyday & UPI",fee:0,waiver:0,apr:47.9,rates:[.005,.015,0,.005,.015],cap:99999,minInc:250000,fd:0,upi:true,rtype:"cashback",lounge:false,url:"https://www.yes.bank.in/"},
+ {id:"rbl-indianoil-xtra",bank:"rbl",name:"IndianOil RBL Bank XTRA Credit Card",network:"Visa",category:"Fuel & Commute",fee:1500,waiver:275000,apr:47.9,rates:[.005,.005,.05,.005,.01],cap:1000,minInc:300000,fd:0,upi:false,rtype:"points",lounge:false,url:"https://www.rbl.bank.in/"}
 ];
+/* ===== Verified-data fill (researched 7 Dec 2026 — official bank pages / MITC / KFS only) =====
+   Source of truth: cardcompare-fees-milestones-lounge-2026-12-07.md (+ earn-tables file; the fees file
+   wins where they disagree). Only values that file marks VERIFIED live here. Anything absent — or marked
+   UNVERIFIED / ⚠️ / conflicting in the file — stays an honest "Not verified" line in the UI.
+   fuelWaiver / cashAdvanceFee / lateFee were verified for no card, so they stay "Not verified" everywhere.
+   BPCL Octane is verified now and scores again. Central Bank Aspire (rankExcluded + feeUnverified) and
+   Bank of India (unverified) never score, rank or appear in Compare. */
+var CARD_EXTRA = {
+ "sbi-cashback":{joiningFee:999, forex:3.5, milestonesNone:true, welcome:"No welcome benefit listed on the official page", redeemValue:"Cashback credited as cash — ₹1 = ₹1", excl:["Fuel","Wallet loads","Rent","Jewellery","Education","Utilities","Insurance","Railways","Gaming","Tolls","Government payments","EMI"]},
+ "sbi-simplyclick":{joiningFee:499, forex:3.5, milestones:["₹2,000 voucher at ₹1,00,000 annual online spend","Another ₹2,000 voucher at ₹2,00,000 annual online spend"], welcome:"₹500 Amazon gift card on payment of the ₹499 fee", redeemValue:"1 RP = ₹0.25 (derived — same SBI points currency as BPCL Octane)"},
+ "sbi-bpcl-octane":{joiningFee:1499, forex:3.5, milestones:["₹2,000 e-gift voucher at ₹3,00,000 annual spend"], loungeDomestic:"4 per year (max 1 per quarter)", loungeInternational:"None", welcome:"6,000 bonus reward points worth ₹1,500 on fee payment", redeemValue:"1 RP = ₹0.25"},
+ "hdfc-millennia":{joiningFee:1000, milestones:["Spend ₹1,00,000 in a quarter → ₹1,000 gift voucher OR 1 domestic lounge voucher","₹2,000 travel voucher on ₹1,50,000 international spend in a year (Global Value Program, ₹199 + GST)"], lounge:true, loungeDomestic:"Up to 4 per year — milestone voucher only", loungeInternational:"None", loungeCondition:"Milestone-only: no unconditional lounge access — 1 voucher in a quarter where you spend ₹1,00,000", welcome:"1,000 CashPoints — reward points equal to the joining fee", redeemValue:"1 point = ₹1 as statement cashback (min 500 points, cap 3,000/month); ₹0.30 on SmartBuy flights/hotels", excl:["Fuel","EMI","Wallet loads","Rent","Government payments","Education via third-party apps"]},
+ "hdfc-regalia-gold":{joiningFee:2500, forex:2, milestones:["₹5,000 flight vouchers at ₹5,00,000 annual spend","Another ₹5,000 flight vouchers at ₹7,50,000 annual spend","₹1,500 Myntra / Nykaa vouchers at ₹1,50,000 spend in a quarter (up to ₹10,000 a year)"], loungeDomestic:"12 per year (3 per quarter)", loungeInternational:"6 per year via Priority Pass", loungeCondition:"Needs ₹60,000 spend in the preceding quarter", notes:["Welcome benefit: official sources conflict — the product page says Swiggy One + MMT Black Gold on ₹1,00,000 spend in 90 days, the FAQ says a ₹2,500 gift voucher — so it stays Not verified above until HDFC confirms one.","Reward value: the official page contradicts itself (₹0.65 Gold Catalogue, ₹0.50 flights/hotels, ₹0.15–₹0.20 statement) — so it stays Not verified above.","A bank change notice (from 15 May 2026) revises this card's earn rates and lounge visits — confirm the current terms on the bank's page before applying."]},
+ "hdfc-swiggy":{joiningFee:500, milestonesNone:true, welcome:"Swiggy One membership for 3 months on activation (12 months total if you apply via the Swiggy app)", redeemValue:"Cashback credited to your statement — ₹1 = ₹1", excl:["Wallet loads","Rent","Government payments","Fuel","Jewellery","EMI"]},
+ "hdfc-tataneu-infinity":{joiningFee:1499, forex:2, milestones:["Spend ₹50,000 in a quarter → 2 domestic lounge vouchers (max 8 a year) — lounge on this card is voucher-based since Jun 2025"], loungeDomestic:"8 per year — voucher-based", loungeInternational:"4 per year (1 per quarter)", loungeCondition:"Domestic lounges are voucher-based since Jun 2025: spend ₹50,000 in a quarter → 2 vouchers, claim within 120 days — not swipe-based", welcome:"1,499 NeuCoins on your first transaction within 30 days", excl:["Fuel","Government payments","Rent","Wallet loads","EMI conversion"]},
+ "icici-amazon-pay":{joiningFee:0, forex:1.99, milestonesNone:true, welcome:"No welcome benefit listed on the official page", redeemValue:"1 point = ₹1, auto-credited as Amazon Pay balance", excl:["Gold purchases","Tax payments","EMI on Amazon","Rent","Fuel"]},
+ "icici-coral":{joiningFee:500, forex:"3.5% + GST", lounge:true, loungeDomestic:"1 per quarter", loungeInternational:"None", loungeCondition:"Needs ₹75,000 spend in the previous quarter (plus 1 railway lounge visit per quarter, no spend gate)", welcome:"No welcome benefit listed on the official page", notes:["The milestone ladder and the ₹0.25 point value are not printed in ICICI's official MITC — they stay Not verified above."]},
+ "axis-ace":{joiningFee:499, forex:3.5, milestonesNone:true, lounge:true, loungeDomestic:"4 per year total", loungeCondition:"Needs ₹50,000 spend in the previous 3 months (waived in the issuance month + 3 months)", welcome:"₹499 joining-fee reversal (spend condition not verified — check the bank's page)", redeemValue:"Cashback credited to your statement — ₹1 = ₹1", excl:["Fuel","EMI","Wallet loads","Rent","Gold","Insurance","Education","Utility payments outside Google Pay"]},
+ "axis-flipkart":{joiningFee:500, forex:3.5, milestonesNone:true, welcome:"₹350 activation benefits — ₹250 Flipkart voucher on your first transaction + Swiggy 50% off up to ₹100", redeemValue:"Cashback as statement credit — ₹1 = ₹1", excl:["Gift cards","Gold","EMI","Wallet loads","Rent","Government payments","Education","Insurance","Utilities","Telecom","Fuel"], notes:["Lounge access was discontinued on this card on 20 Jun 2025 — it has no lounge access now."]},
+ "bob-eterna":{forex:2, loungeDomestic:"Unlimited", loungeCondition:"Needs ₹75,000 net spend in the preceding quarter", redeemValue:"1 RP = ₹0.25 as cashback", notes:["Joining fee: official sources conflict — ₹0 under a limited-period offer vs ₹2,499 in the Key Fact Statement (waived on ₹25,000 spend in the first 60 days) — so it stays Not verified above.","Milestone bonus points are marked provisional in the bank's revision notice — so milestones stay Not verified above."]},
+ "canara-rupay-platinum":{excl:["Cash advances"]},
+ "union-rupay-select":{joiningFee:0, forex:3, milestonesNone:true, welcome:"No welcome benefit published on the official page"},
+ "boi-rupay-platinum":{unverified:true},
+ "cbi-aspire":{feeUnverified:true, rankExcluded:true, notes:["Secured card against a fixed deposit — your credit limit is 80% of the FD, up to ₹4,00,000","Interest 1.20% per month; up to 55 days interest-free when you pay in full","No UPI (Visa card) and no lounge access","The bank's credit-card page now redirects to SBI Card — this programme appears closed to new applicants, so check before applying"]},
+ "kotak-league-platinum":{joiningFee:499, forex:3.5, milestones:["Spend ₹1,25,000 in 6 months → 4 PVR tickets or 10,000 reward points"], redeemValue:"1 RP = ₹0.10 on flights / hotels / vouchers; ₹0.07 as statement cashback", excl:["Insurance","Education","Government payments","Rent","Fuel","EMI"]},
+ "idfc-millennia":{joiningFee:0, forex:0, milestonesNone:true, welcome:"Up to ₹1,500 in joining benefits — ₹500 voucher on ₹5,000 spend in 30 days + 5% cashback up to ₹1,000 on your first EMI in 30 days", redeemValue:"1 RP = ₹0.25 (₹99 + GST per redemption; points expire in 24 months)", excl:["Fuel","EMI","Cash advances","Fees & charges"], notes:["Railway lounge access: 4 visits per quarter, needs ₹20,000 spend in the preceding month — airport lounges are not included."]},
+ "idfc-wow":{joiningFee:0, forex:0, milestonesNone:true, welcome:"5% cashback up to ₹1,000 on your first EMI within 30 days", redeemValue:"1 RP = ₹0.25 (₹99 + GST per redemption; points expire in 24 months)", excl:["Fuel","EMI","Cash advances","Fees & charges","Transactions below ₹200"], notes:["Unlike most cards, rent, wallet loads, government and education spends still earn the base rate on this card."]},
+ "federal-scapia":{joiningFee:0, forex:0, milestonesNone:true, welcome:"No welcome benefit published on the official page", redeemValue:"1 reward = 1 Scapia Coin; 5 Coins = ₹1 (1 coin = ₹0.20)", excl:["Rent","Cash","EMI","Forex transactions","Education","Gift cards","Fuel","Wallet loads","Insurance","Utilities","Telecom"], loungeDomestic:"Unlimited", loungeCondition:"Unlocked after ₹20,000 spend in a month"},
+ "yes-kiwi":{excl:["Rent","Wallet loads","Fuel","Government payments","Insurance","Education","EMI"]},
+ "rbl-indianoil-xtra":{joiningFee:1500, forex:3.5, milestones:["1,000 fuel points at ₹75,000 spend in a quarter"], welcome:"3,000 Fuel Points (worth ₹1,500) on a single transaction over ₹500 within 30 days, after the fee is paid", redeemValue:"1 Fuel Point = ₹0.50 at IndianOil pumps; ₹0.10 on the RBL portal", excl:["Insurance","Railways","Education","Wallet loads","Government payments","Cash","EMI","Quasi-cash"]}
+};
+CARDS.forEach(function(c){ var x=CARD_EXTRA[c.id]; if(x){ for(var k in x) c[k]=x[k]; } });
 /* Catalog-only cards: [name, verified annual fee ₹ or null, chip or null]. Listed, never scored. */
 var CATALOG = {
 sbi:[["CASHBACK SBI Card",999,null],["SBI Card ELITE",4999,null],["SimplyCLICK SBI Card",499,null],["SBI Card PRIME",2999,null],["SBI Card Miles Elite",4999,null],["SimplySAVE SBI Card",499,null],["SBI Card PULSE",1499,null],["Aurum SBI Card",9999,null],["IndiGo SBI Card ELITE",4999,null],["KrisFlyer SBI Card",2999,null],["KrisFlyer SBI Card Apex",9999,null],["SBI Card MILES PRIME",2999,null],["Titan SBI Card",2999,null],["Reliance SBI Card PRIME",2999,null],["Landmark Rewards SBI Card PRIME",2999,null],["Club Vistara SBI Card PRIME",2999,null],["Air India SBI Signature Card",4999,null],["Tata Card SELECT",2999,null],["Tata Neu Plus SBI Card",499,null],["Tata Neu Infinity SBI Card",1499,null],["Doctor's SBI Card (IMA)",1499,null],["Doctor's SBI Card",1499,null],["Google Pay Flex SBI Card",499,null],["PhonePe SBI Card PURPLE",499,null],["PhonePe SBI Card SELECT BLACK",1499,null],["Apollo SBI Card SELECT",1499,null],["Paytm SBI Card SELECT",1499,null],["Paytm SBI Card",499,null],["Shaurya Select SBI Card",1499,null],["Shaurya SBI Card",250,null],["Apollo SBI Card",499,null],["Flipkart SBI Card",500,null],["ETERNAL SBI Card",499,null],["Reliance SBI Card",499,null],["Landmark Rewards SBI Card",499,null],["Landmark Rewards SBI Card SELECT",1499,null],["Tata Card",499,null],["SBI Card Unnati",0,"Free first 4 years"],["IndiGo SBI Card",1499,null],["IRCTC SBI Premier Card",1499,null],["SBI Card MILES",1499,null],["BPCL SBI Card",499,null],["BPCL SBI Card OCTANE",1499,null],["IRCTC SBI Platinum Card",500,null],["Club Vistara SBI Card",1499,null],["Air India SBI Platinum Card",1499,null]],
@@ -610,7 +904,8 @@ var state = {
   priority:"rewards", purpose:"everyday",
   results:null, verdict:null, finalCard:null, compareIds:[], comparePicks:[], defaultCompareIds:[],
   upiExplore:false, upiAll:false, tierExplore:"all", tierAll:"all", openBanks:{}, studentProfile:false,
-  bestOverallScored:null, safetyPick:null, modeLine:"", closeEnough:false, typicalInterest:0
+  expSearch:"", expLounge:false, expRtype:"all", expSort:"net", expNetwork:"all",
+  bestOverallScored:null, safetyPick:null, modeLine:"", closeEnough:false, typicalInterest:0, networkTieNote:""
 };
 
 /* ================= HELPERS ================= */
@@ -620,6 +915,8 @@ function fmtPlain(n){ return Math.round(n).toLocaleString("en-IN"); }
 function bankById(id){ for(var i=0;i<BANKS.length;i++) if(BANKS[i].id===id) return BANKS[i]; if(BANK_FALLBACK[id]) return BANK_FALLBACK[id]; return null; }
 function logoTile(b, size){ if(!b) return ""; return '<span class="logo-tile '+(size||"")+'" style="background:'+b.color+'" aria-hidden="true">'+esc(b.ini)+'</span>'; }
 function isUpiName(name){ return /rupay/i.test(name) || /upi/i.test(name); }
+/* Only RuPay credit cards link to UPI — a Visa/Mastercard/etc. card must never be shown as UPI-linkable, whatever its data flag says. */
+function isUpiCard(card){ return !!(card && card.network==="RuPay" && card.upi); }
 function normName(s){ return String(s).toLowerCase().replace(/credit card/g,"").replace(/[^a-z0-9]/g,""); }
 function cardById(id){ for(var i=0;i<CARDS.length;i++) if(CARDS[i].id===id) return CARDS[i]; return null; }
 function totalSpend(){ return state.spends.reduce(function(a,b){return a+b;},0); }
@@ -641,6 +938,280 @@ function tierMatches(fee, tierKey){
   var t=tierOf(fee); if(!t) return false;
   return t.key===tierKey;
 }
+/* Fee used for tier badges/filters — null when the fee itself is unverified (Central Bank Aspire),
+   so an unverified fee never lands in the ₹0 FREE tier or any other tier. */
+function tierFeeOf(card){ return (card && card.feeUnverified) ? null : (card ? card.fee : null); }
+function tierBadgeForCard(card){
+  if(card && card.feeUnverified) return '<span class="badge caution">Fee not verified</span>';
+  return tierBadgeHTML(card ? card.fee : null);
+}
+/* ================= EARN TABLE (display of stored rates/cap only) ================= */
+var EARN_NAMES=["Shopping","Food & Dining","Fuel & Transport","Travel","Everyday"];
+function rewardTypeLabel(card){
+  if(card.rtype==="cashback") return "Cashback";
+  if(card.rtype==="points") return "Reward points";
+  if(card.rtype==="miles") return "Travel miles / coins";
+  return null;
+}
+function zeroCats(card){
+  var out=[];
+  for(var i=0;i<5;i++){ if(card.rates[i]===0) out.push(EARN_NAMES[i]); }
+  return out;
+}
+function earnsNothingText(card){
+  var z=zeroCats(card);
+  var extra=(card.excl||[]).filter(function(x){
+    var xl=x.toLowerCase();
+    for(var i=0;i<z.length;i++){ var zl=z[i].toLowerCase(); if(zl===xl || zl.indexOf(xl)>-1 || xl.indexOf(zl)>-1) return false; }
+    return true;
+  });
+  var all=z.concat(extra);
+  if(all.length) return "Earns nothing on: "+all.join(", ")+".";
+  return null;
+}
+function earnTableHTML(card){
+  var rt=rewardTypeLabel(card);
+  var capped = card.cap<99999;
+  var h='<div class="earn-wrap"><p class="earn-h">📊 Earning table'+(rt?' · '+esc(rt):"")+'</p>';
+  h+='<table class="earn"><tr><th>Spending</th><th>You earn</th><th>Monthly cap</th></tr>';
+  for(var i=0;i<5;i++){
+    var r=card.rates[i];
+    h+='<tr><td>'+EARN_NAMES[i]+'</td>'
+      +(r===0?'<td class="zero">0% — nothing</td>':'<td class="rate">'+fmtPct(r)+' back</td>')
+      +'<td>'+(capped?("Shared cap "+fmt(card.cap)+"/mo"):"No cap")+'</td></tr>';
+  }
+  h+='</table>';
+  h+='<p class="earn-cap">'+(capped?("Total rewards on this card are capped at "+fmt(card.cap)+" per month, shared across all categories — the cap is not per category."):"No monthly rewards cap in the data verified for this card.")+'</p>';
+  var z=earnsNothingText(card);
+  if(z) h+='<div class="earn-zero-line">🚫 '+esc(z)+'</div>';
+  else h+='<div class="earn-unverified">Exclusions not verified for this card — check the bank\'s MITC page before applying.</div>';
+  h+='</div>';
+  return h;
+}
+/* ================= FEES, MILESTONES & LOUNGE (stored data only — Updates 3 & 4) ================= */
+function storedJoiningFee(card){
+  if(card.joiningFee!==undefined && card.joiningFee!==null) return card.joiningFee;
+  if(card.joinFee!==undefined && card.joinFee!==null) return card.joinFee;
+  if(card.joining_fee!==undefined && card.joining_fee!==null) return card.joining_fee;
+  return null;
+}
+function storedForex(card){
+  if(card.forex!==undefined && card.forex!==null) return card.forex;
+  if(card.forexMarkup!==undefined && card.forexMarkup!==null) return card.forexMarkup;
+  if(card.fxMarkup!==undefined && card.fxMarkup!==null) return card.fxMarkup;
+  if(card.forex_markup!==undefined && card.forex_markup!==null) return card.forex_markup;
+  return null;
+}
+function joiningFeeText(card){
+  var v=storedJoiningFee(card);
+  if(v===null || v===undefined || v==="") return "Not verified — check the bank's page";
+  if(typeof v==="number") return v===0 ? "₹0" : fmt(v);
+  return String(v);
+}
+function forexText(card){
+  var v=storedForex(card);
+  if(v===null || v===undefined || v==="") return "Not verified — check the bank's MITC";
+  if(typeof v==="number") return v===0 ? "0% — no markup" : (v+"%");
+  return String(v);
+}
+function hasStoredJoiningFee(card){ return storedJoiningFee(card)!==null; }
+function hasStoredForex(card){ return storedForex(card)!==null; }
+function extraFeeText(v){
+  if(v===null || v===undefined || v==="") return "Not verified — check the bank's MITC";
+  if(typeof v==="number") return v===0 ? "₹0" : fmt(v);
+  return String(v);
+}
+function feesDetailHTML(card, scored){
+  var annualTxt = card.feeUnverified ? "Fee not verified" : (card.fee===0 ? "₹0 — Lifetime Free" : (scored && scored.effFee===0 ? fmt(card.fee)+" (₹0 at your spend — waiver met)" : fmt(card.fee)));
+  var h='<div class="fee-grid"><p class="fg-h">💳 Fees &amp; charges</p>';
+  h+='<div class="fee-row"><span>Annual fee</span><b'+(card.feeUnverified?' class="unverified"':'')+'>'+esc(annualTxt)+'</b></div>';
+  h+='<div class="fee-row"><span>Joining fee</span><b'+(hasStoredJoiningFee(card)?'':' class="unverified"')+'>'+esc(joiningFeeText(card))+'</b></div>';
+  h+='<div class="fee-row"><span>Forex markup</span><b'+(hasStoredForex(card)?'':' class="unverified"')+'>'+esc(forexText(card))+'</b></div>';
+  h+='<div class="fee-row"><span>Interest (APR)</span><b>'+esc(card.apr+"% / year")+'</b></div>';
+  h+='<div class="fee-row"><span>Cash advance fee</span><b'+(card.cashAdvanceFee!=null?'':' class="unverified"')+'>'+esc(extraFeeText(card.cashAdvanceFee))+'</b></div>';
+  h+='<div class="fee-row"><span>Late payment fee</span><b'+(card.lateFee!=null?'':' class="unverified"')+'>'+esc(extraFeeText(card.lateFee))+'</b></div>';
+  h+='</div>';
+  return h;
+}
+/* Welcome benefit / reward value / fuel waiver — shown on the open card detail, never behind a pop-up.
+   Verified for no card yet, so these render as honest "Not verified" lines until official data lands. */
+function extrasHTML(card){
+  function row(label, val){
+    var ok = val!==null && val!==undefined && val!=="";
+    return '<div class="fee-row"><span>'+label+'</span><b'+(ok?'':' class="unverified"')+'>'+esc(ok?String(val):"Not verified — check the bank's page")+'</b></div>';
+  }
+  var h='<div class="fee-grid"><p class="fg-h">🎁 Welcome, reward value &amp; fuel</p>';
+  h+=row("Welcome benefit", card.welcome);
+  h+=row("Reward value", card.redeemValue);
+  h+=row("Fuel surcharge waiver", card.fuelWaiver);
+  h+='</div>';
+  return h;
+}
+function notesHTML(card){
+  if(!card.notes || !card.notes.length) return "";
+  return '<div class="detail-block"><p class="db-h">📌 Good to know</p><ul>'+card.notes.map(function(n){ return '<li>'+esc(n)+'</li>'; }).join("")+'</ul></div>';
+}
+function storedMilestones(card){
+  var m = card.milestones || card.milestone || card.milestoneBenefits || card.milestone_benefits || null;
+  if(m && Object.prototype.toString.call(m)==="[object Array]" && m.length) return m;
+  return null;
+}
+function milestoneText(m){
+  if(typeof m==="string") return m;
+  if(m && typeof m==="object"){
+    if(m.text) return String(m.text);
+    var spend = m.spend || m.threshold || m.spendThreshold || null;
+    var benefit = m.benefit || m.voucher || m.reward || null;
+    if(spend!==null && benefit) return "Spend "+(typeof spend==="number"?fmt(spend):String(spend))+" → "+String(benefit);
+    if(benefit) return String(benefit);
+    if(spend!==null) return "Spend "+(typeof spend==="number"?fmt(spend):String(spend));
+  }
+  return "";
+}
+function milestoneHTML(card){
+  var rows=storedMilestones(card);
+  var h='<div class="detail-block"><p class="db-h">🏆 Milestone benefits</p>';
+  if(rows){
+    h+='<ul>'+rows.map(function(m){ var t=milestoneText(m); return t?'<li>'+esc(t)+'</li>':""; }).join("")+'</ul>';
+  } else if(card.milestonesNone) {
+    h+='<p style="margin:0">No milestone benefits on this card — checked on the bank\'s official page.</p>';
+  } else {
+    h+='<p class="db-note" style="margin:0">Milestone benefits not verified for this card — check the bank\'s offers page.</p>';
+  }
+  h+='</div>';
+  return h;
+}
+function loungeDetailHTML(card){
+  var detail = card.loungeDetails || card.loungeDetail || card.loungeInfo || null;
+  var dom = (card.loungeDomestic!==undefined?card.loungeDomestic:null);
+  var intl = (card.loungeInternational!==undefined?card.loungeInternational:null);
+  var visits = (card.loungeVisits!==undefined?card.loungeVisits:null);
+  var cond = card.loungeCondition || card.loungeConditions || null;
+  var hasDetail = !!(detail || dom!==null || intl!==null || visits!==null || cond);
+  if(card.lounge){
+    var h='<div class="detail-block lounge-yes"><p class="db-h">✈️ Lounge access</p>';
+    if(hasDetail){
+      h+='<ul>';
+      if(detail){
+        if(typeof detail==="string") h+='<li>'+esc(detail)+'</li>';
+        else if(Object.prototype.toString.call(detail)==="[object Array]") detail.forEach(function(d){ h+='<li>'+esc(typeof d==="string"?d:milestoneText(d))+'</li>'; });
+      }
+      if(dom!==null) h+='<li>Domestic lounges: '+esc(String(dom))+'</li>';
+      if(intl!==null) h+='<li>International lounges: '+esc(String(intl))+'</li>';
+      if(visits!==null) h+='<li>Visits: '+esc(String(visits))+'</li>';
+      if(cond) h+='<li>'+esc(String(cond))+'</li>';
+      h+='</ul>';
+    } else {
+      h+='<p style="margin:0">Lounge access is included on this card, as stored in its data.</p>';
+      h+='<p class="db-note" style="margin:6px 0 0">Domestic / international visit counts and any spend conditions are not verified in this card\'s data — check the bank\'s lounge page before you travel.</p>';
+    }
+    h+='</div>';
+    return h;
+  }
+  return '<div class="detail-block lounge-no"><p class="db-h">✈️ Lounge access</p><p style="margin:0">No lounge access listed</p></div>';
+}
+
+/* ================= NETWORKS (Feature 2) ================= */
+function networkWhyLine(network){
+  if(network==="RuPay") return "Links to UPI — pay any QR with this card";
+  if(network==="Visa" || network==="Mastercard") return "Accepted almost everywhere, India and abroad";
+  if(network==="American Express" || network==="Amex") return "Premium perks, but not accepted at many small shops";
+  if(network==="Diners Club" || network==="Diners") return "Premium and lounge-focused, but the lowest acceptance in India";
+  if(network==="Discover" || network==="JCB") return "Mainly international — barely present in India";
+  return "Accepted almost everywhere, India and abroad";
+}
+function networkAnchor(net){
+  var k=String(net||"").toLowerCase();
+  if(k.indexOf("visa")>-1) return "visa";
+  if(k.indexOf("master")>-1) return "mastercard";
+  if(k.indexOf("rupay")>-1) return "rupay";
+  if(k.indexOf("amex")>-1 || k.indexOf("american")>-1) return "amex";
+  if(k.indexOf("diners")>-1) return "diners";
+  if(k.indexOf("discover")>-1) return "discover";
+  if(k.indexOf("jcb")>-1) return "jcb";
+  return null;
+}
+function goNetwork(net){
+  var a=networkAnchor(net);
+  show("networks");
+  if(a){
+    setTimeout(function(){
+      var el=document.getElementById("net-"+a);
+      if(el){ el.scrollIntoView({behavior:"smooth",block:"start"}); el.classList.add("flash"); setTimeout(function(){ el.classList.remove("flash"); },2000); }
+    },60);
+  }
+}
+/* Network need derived from the existing Purpose answer only — never changes fees, rates or the net formula */
+function networkNeed(){
+  if(state.purpose==="travel") return {key:"intl", nets:["Visa","Mastercard"], label:"international acceptance"};
+  if(state.purpose==="first") return {key:"rupay", nets:["RuPay"], label:"UPI linking"};
+  return null;
+}
+function networkFits(card){
+  var n=networkNeed();
+  if(!n || !card) return false;
+  return n.nets.indexOf(card.network)>-1;
+}
+function cardTierInfo(card){
+  var n=card.name||"";
+  if(/RuPay Platinum/i.test(n)) return {tier:"Platinum", meaning:"Additional lifestyle and insurance benefits"};
+  if(/RuPay Select/i.test(n)) return {tier:"Select", meaning:"Premium lifestyle, travel and wellness benefits"};
+  if(/Platinum/i.test(n) && card.network==="Visa") return {tier:"Platinum", meaning:"Enhanced lifestyle and travel benefits"};
+  if(/Platinum/i.test(n) && card.network==="Mastercard") return {tier:"Platinum", meaning:"Enhanced travel and lifestyle benefits"};
+  if(card.network==="RuPay") return {tier:"Tier not printed in this card's data", meaning:"RuPay tiers run Classic → Platinum → Select; the bank decides this card's actual benefits"};
+  if(card.network==="Visa") return {tier:"Tier not printed in this card's data", meaning:"Visa tiers run Classic → Gold → Platinum → Signature → Infinite; the bank decides this card's actual benefits"};
+  if(card.network==="Mastercard") return {tier:"Tier not printed in this card's data", meaning:"Mastercard tiers run Standard → Gold → Platinum → World → World Elite; the bank decides this card's actual benefits"};
+  return {tier:"Tier not printed in this card's data", meaning:"The bank decides this card's actual benefits — see the Networks guide"};
+}
+function networkDetailHTML(card){
+  var ti=cardTierInfo(card);
+  var h='<div class="net-detail"><b>🌐 Network: '+esc(card.network)+'</b> — '+esc(networkWhyLine(card.network))
+    +'<br><b>Tier:</b> '+esc(ti.tier)+' — '+esc(ti.meaning)
+    +'<br><span class="nd-link" data-net-jump="'+esc(card.network)+'" role="button">See the full '+esc(card.network)+' guide →</span></div>';
+  return h;
+}
+function networkFitHTML(winnerScored, opts){
+  if(!winnerScored) return "";
+  var c=winnerScored.card;
+  var need=networkNeed();
+  var h="";
+  if(!need){
+    h='<div class="mode-note">🌐 <b>Network fit:</b> Your purpose has no strong network preference — any network works. This card is on <b>'+esc(c.network)+'</b>: '+esc(networkWhyLine(c.network))+'.</div>';
+  } else if(networkFits(c)){
+    var why = need.key==="intl"
+      ? "Works abroad — "+c.network+" is accepted almost everywhere internationally"
+      : "Links to UPI — pay any QR with this card";
+    h='<div class="mode-note">🌐 <b>Network fit:</b> '+esc(why)+'. This winner is on <b>'+esc(c.network)+'</b>, which fits your purpose.</div>';
+  } else {
+    var alt=null;
+    if(state.results){
+      var fits=state.results.filter(function(s){ return networkFits(s.card); });
+      fits.sort(function(a,b){ return b.net-a.net; });
+      alt=fits[0]||null;
+    }
+    h='<div class="mode-note">🌐 <b>Network fit:</b> This winner is on <b>'+esc(c.network)+'</b>, which does not fit your need for '+esc(need.label)+' best.'
+      +(alt ? ' Best-fitting network alternative: <b>'+esc(alt.card.name)+'</b> ('+esc(alt.card.network)+', saves '+fmt(alt.net)+'/yr) — the winner above still saves more overall.' : ' No card in our list fits that need better.')
+      +'</div>';
+  }
+  if(state.networkTieNote && !(opts && opts.hideTie)) h+='<div class="mode-note">🔀 '+esc(state.networkTieNote)+'</div>';
+  return h;
+}
+function networkKeyOf(networkStr){
+  var a=networkAnchor(networkStr);
+  return a||"other";
+}
+function catalogMatchesNetwork(name, key){
+  if(key==="all") return true;
+  var n=String(name||"").toLowerCase();
+  if(key==="visa") return n.indexOf("visa")>-1;
+  if(key==="mastercard") return n.indexOf("master")>-1;
+  if(key==="rupay") return n.indexOf("rupay")>-1;
+  if(key==="amex") return n.indexOf("amex")>-1 || n.indexOf("american express")>-1;
+  if(key==="diners") return n.indexOf("diners")>-1;
+  if(key==="discover") return n.indexOf("discover")>-1;
+  if(key==="jcb") return n.indexOf("jcb")>-1;
+  return false;
+}
 
 /* ================= ENGINE (exact spec) ================= */
 function scoreCard(card){
@@ -655,7 +1226,7 @@ function scoreCard(card){
   var net = rewardsYear - effFee - interestCost;
   return {card:card, monthlyRewards:monthlyRewards, rewardsYear:rewardsYear, effFee:effFee, interestCost:interestCost, net:net};
 }
-function isSuperPremium(card){ var t=tierOf(card.fee); return t && t.key==="super"; }
+function isSuperPremium(card){ var t=tierOf(tierFeeOf(card)); return t && t.key==="super"; }
 function purposeBlocksSuper(){ return state.purpose==="first" || state.purpose==="history"; }
 function pickWinner(list){
   if(!list || !list.length) return null;
@@ -665,19 +1236,36 @@ function pickWinner(list){
     if(nonSuper.length) pool = nonSuper;
   }
   if(state.priority==="zerofee"){
-    var free = pool.filter(function(s){ return s.card.fee===0; });
+    var free = pool.filter(function(s){ return s.card.fee===0 && !s.card.feeUnverified; });
     if(free.length){ free.sort(function(a,b){return b.net-a.net;}); return free[0]; }
     pool.sort(function(a,b){return b.net-a.net;}); return pool[0];
   }
   if(state.priority==="safety"){
+    /* A card whose fee is unverified (Central Bank Aspire) cannot be the safety winner —
+       the winner becomes the next lowest-APR verified card. */
+    var vpool = pool.filter(function(s){ return !s.card.feeUnverified; });
+    if(vpool.length) pool = vpool;
     pool.sort(function(a,b){ if(a.card.apr!==b.card.apr) return a.card.apr-b.card.apr; return b.net-a.net; });
     return pool[0];
   }
-  /* rewards: top by net, then close-enough -> lower fee wins */
+  /* rewards: top by net, then close-enough -> lower fee wins; within ₹1,000 the network that fits the purpose wins first */
   pool.sort(function(a,b){return b.net-a.net;});
   var top = pool[0];
+  var need = networkNeed();
+  if(need && !networkFits(top.card)){
+    var closeFit = pool.filter(function(s){ return (top.net - s.net) <= 1000 && networkFits(s.card); });
+    if(closeFit.length){
+      closeFit.sort(function(a,b){return b.net-a.net;});
+      return closeFit[0];
+    }
+  }
   var cheaper = pool.filter(function(s){ return s.card.fee < top.card.fee && (top.net - s.net) <= 1000; });
   if(cheaper.length){
+    if(need && networkFits(top.card)){
+      var cheaperFit = cheaper.filter(function(s){ return networkFits(s.card); });
+      if(!cheaperFit.length) return top;
+      cheaper = cheaperFit;
+    }
     cheaper.sort(function(a,b){ if(a.card.fee!==b.card.fee) return a.card.fee-b.card.fee; return b.net-a.net; });
     return cheaper[0];
   }
@@ -686,6 +1274,8 @@ function pickWinner(list){
 function safestPick(list){
   if(!list || !list.length) return null;
   var pool = list.slice();
+  var vp = pool.filter(function(s){ return !s.card.feeUnverified && !s.card.unverified; });
+  if(vp.length) pool = vp;
   if(purposeBlocksSuper()){
     var ns = pool.filter(function(s){ return !isSuperPremium(s.card); });
     if(ns.length) pool = ns;
@@ -702,6 +1292,7 @@ function runEngine(){
   var scored = [];
   for(var i=0;i<CARDS.length;i++){
     var c = CARDS[i];
+    if(c.unverified || c.rankExcluded) continue; /* unverified cards and Aspire (fee unresolved) are never scored or ranked */
     if(c.minInc<=userIncome || c.fd>0) scored.push(scoreCard(c));
   }
   scored.sort(function(a,b){return b.net-a.net;});
@@ -718,7 +1309,7 @@ function runEngine(){
   /* If present card was filtered out by income, still score it so the user sees its true position */
   if(state.presentId!=="none" && !present){
     var pc = cardById(state.presentId);
-    if(pc) present = scoreCard(pc);
+    if(pc && !pc.unverified && !pc.rankExcluded) present = scoreCard(pc);
   }
   var verdict, final;
   if(present && best && (best.net-present.net)<=1000){ verdict="KEEP"; final=present; }
@@ -737,6 +1328,12 @@ function runEngine(){
     state.modeLine = "Lowest interest first — if a month goes wrong, this card costs you the least.";
   } else if(state.closeEnough){
     state.modeLine = "Almost the same savings, lower fee — safer pick.";
+  }
+  /* Network tie-break note: winner differs from best-overall only because its network fits the purpose within ₹1,000 */
+  state.networkTieNote = "";
+  if(state.priority==="rewards" && best && bestOverall && best.card.id!==bestOverall.card.id && networkNeed() && networkFits(best.card) && !networkFits(bestOverall.card) && (bestOverall.net - best.net) <= 1000){
+    state.networkTieNote = "Network tie-break: "+bestOverall.card.name+" and "+best.card.name+" are within ₹1,000/yr, so the card whose network fits your purpose ("+best.card.network+") wins.";
+    state.modeLine = state.networkTieNote;
   }
   state.results = scored; state.verdict = verdict; state.finalCard = final;
   state.presentScored = present; state.ownBestScored = ownBest; state.bestScored = best; state.bestOverallScored = bestOverall;
@@ -766,7 +1363,7 @@ function scenarioLine(card){
   if(idx===1) return "You spend "+fmt(s)+"/mo on food orders (Swiggy/Zomato) → "+fmt(back)+" back every month with this card.";
   if(idx===2) return "You spend "+fmt(s)+"/mo on fuel → "+fmt(back)+" back every month with this card.";
   if(idx===3) return "Flights & hotels earn the top rate here + lounge benefits on travel cards.";
-  if(card.upi) return "Link this RuPay card to GPay/PhonePe → every UPI scan earns. Debit-card UPI earns ₹0.";
+  if(isUpiCard(card)) return "Link this RuPay card to GPay/PhonePe → every UPI scan earns. Debit-card UPI earns ₹0.";
   return "Groceries & bills on this card → cashback on every bill.";
 }
 function scenarioLineForIdx(card, idx){
@@ -776,7 +1373,7 @@ function scenarioLineForIdx(card, idx){
   if(idx===1) return "You spend "+fmt(s)+"/mo on food orders (Swiggy/Zomato) → "+fmt(back)+" back every month with this card.";
   if(idx===2) return "You spend "+fmt(s)+"/mo on fuel → "+fmt(back)+" back every month with this card.";
   if(idx===3) return "You spend "+fmt(s)+"/mo on travel → flights & hotels earn here, plus lounge benefits on travel cards.";
-  if(card.upi) return "Link this RuPay card to GPay/PhonePe → every UPI scan earns. Debit-card UPI earns ₹0.";
+  if(isUpiCard(card)) return "Link this RuPay card to GPay/PhonePe → every UPI scan earns. Debit-card UPI earns ₹0.";
   return "Groceries & bills on this card → cashback on every bill. You spend "+fmt(s)+"/mo on everyday things.";
 }
 function purposeScenarioLine(card){
@@ -789,7 +1386,7 @@ function purposeScenarioLine(card){
 function needsEligibilityCaution(card){
   var inc = INCOME_MAP[state.income]||0;
   if(inc>=600000) return false;
-  var t=tierOf(card.fee);
+  var t=tierOf(tierFeeOf(card));
   return !!(t && (t.key==="premium" || t.key==="super"));
 }
 function cautionBadgeHTML(card){
@@ -827,7 +1424,7 @@ function mismatchNote(presentCard){
 
 /* ================= NAV ================= */
 function show(view){
-  var views=["home","spend","result","compare","final","explore"];
+  var views=["home","spend","result","compare","final","explore","networks"];
   for(var i=0;i<views.length;i++) $("view-"+views[i]).classList.toggle("active", views[i]===view);
   var navs=document.querySelectorAll("[data-nav]");
   for(var j=0;j<navs.length;j++) navs[j].classList.toggle("on", navs[j].getAttribute("data-nav")===view);
@@ -975,8 +1572,8 @@ function cardHighlights(card){
     if(card.cap<99999) line+=" (up to "+fmt(card.cap)+"/month)";
     out.push(line);
   });
-  if(card.fee===0) out.push("Lifetime free — no annual fee, ever");
-  if(card.upi) out.push("Link it to GPay/PhonePe — UPI payments earn too");
+  if(card.fee===0 && !card.feeUnverified) out.push("Lifetime free — no annual fee, ever");
+  if(isUpiCard(card)) out.push("Link it to GPay/PhonePe — UPI payments earn too");
   if(card.fd>0) out.push("FD-backed — no salary slip or income proof needed");
   if(card.waiver>0) out.push("Fee becomes ₹0 when you spend "+fmt(card.waiver)+" in a year");
   if(card.apr<=36) out.push("Low interest — "+card.apr+"%/year, gentler if you ever pay late");
@@ -985,8 +1582,10 @@ function cardHighlights(card){
 }
 function shortName(card){ return card.name.replace(/ Credit Card$/,"").replace(/ Card$/,""); }
 function catBadge(c){
+  if(c.unverified) return "DATA BEING VERIFIED";
+  if(c.feeUnverified) return "FEE NOT VERIFIED";
   if(c.fee===0) return "LIFETIME FREE";
-  if(c.upi) return "UPI READY";
+  if(isUpiCard(c)) return "UPI READY";
   return ["CASHBACK","FOOD & DINING","FUEL","TRAVEL","EVERYDAY"][domCatIdx(c)];
 }
 function resultBadge(s){
@@ -1013,20 +1612,20 @@ function showcaseHTML(scored, opts){
   fallbacks.push("Interest: "+c.apr+"% per year");
   if(c.network==="RuPay") fallbacks.push("RuPay card — link it to UPI apps like GPay / PhonePe");
   else fallbacks.push(c.network+" card — accepted in India and abroad");
-  if(c.fee===0) fallbacks.push("Lifetime free — no annual fee, ever");
+  if(c.fee===0 && !c.feeUnverified) fallbacks.push("Lifetime free — no annual fee, ever");
   for(var fi=0; fi<fallbacks.length && bullets.length<3; fi++){ if(bullets.join(" ").indexOf(fallbacks[fi])===-1) bullets.push(esc(fallbacks[fi])); }
   bullets=bullets.slice(0,3);
   var chips=[cs.name];
-  if(c.upi) chips.push("📱 UPI Ready");
-  if(c.fee===0) chips.push("Lifetime Free");
+  if(isUpiCard(c)) chips.push("📱 UPI Ready");
+  if(c.fee===0 && !c.feeUnverified) chips.push("Lifetime Free");
   if(chips.indexOf(c.network)===-1) chips.push(c.network);
   chips=chips.slice(0,3);
-  var feeTxt = c.fee===0 ? "Lifetime Free" : (scored.effFee===0 ? "₹0 at your spend" : fmt(scored.effFee));
+  var feeTxt = c.feeUnverified ? "Fee not verified" : (c.fee===0 ? "Lifetime Free" : (scored.effFee===0 ? "₹0 at your spend" : fmt(scored.effFee)));
   var waves='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5.5 9.5a7 7 0 0 1 0 5"/><path d="M9.5 7a11 11 0 0 1 0 10"/><path d="M13.5 4.5a15.5 15.5 0 0 1 0 15"/></svg>';
   var h='<div class="showcase'+(isWinner?" winner":"")+(opts.compact?" compact":"")+'">';
   h+='<div class="img-panel"><span class="panel-badge'+(badge.cls?" "+badge.cls:"")+'">'+esc(badge.text)+'</span>';
   h+='<div class="cc-visual '+cs.cls+(isWinner?" win-ring":"")+'" role="img" aria-label="'+esc(c.name)+' card visual, '+esc(c.network)+' network">'
-    +'<div class="cc-top"><span class="cc-bank">'+esc(b?b.name:"")+'</span><span class="cc-net">'+esc(c.network)+'</span></div>'
+    +'<div class="cc-top"><span class="cc-bank">'+esc(b?b.name:"")+'</span><span class="cc-net" data-net-jump="'+esc(c.network)+'" role="button" title="About the '+esc(c.network)+' network">'+esc(c.network)+'</span></div>'
     +'<div class="cc-mid"><span class="cc-chip"></span><span class="cc-waves">'+waves+'</span></div>'
     +'<div class="cc-name">'+esc(shortName(c))+'</div><div class="cc-sub">Credit Card</div>'
     +'</div><div class="cc-shadow"></div>';
@@ -1036,9 +1635,10 @@ function showcaseHTML(scored, opts){
   }
   h+='</div>';
   h+='<h3 class="sc-name">'+esc(c.name)+'</h3><div class="sc-bank">'+esc(b?b.name:"")+' · '+esc(c.category)+'</div>';
-  h+='<div class="badges" style="margin:8px 0 0">'+tierBadgeHTML(c.fee)+cautionBadgeHTML(c)+(c.upi || c.network==="RuPay" ? '<span class="badge upi">📱 UPI Ready</span>'+(c.upi?'<span class="badge">UPI earns '+fmtPct(c.rates[4])+' on everyday spends</span>':"") : "")+'</div>';
+  h+='<div class="net-why">🌐 <b>'+esc(c.network)+':</b> '+esc(networkWhyLine(c.network))+'</div>';
+  h+='<div class="badges" style="margin:8px 0 0">'+tierBadgeForCard(c)+'<span class="badge net" data-net-jump="'+esc(c.network)+'" role="button" title="About the '+esc(c.network)+' network">'+esc(c.network)+' →</span>'+(c.unverified?'<span class="badge caution">⚠️ Data being verified</span>':"")+cautionBadgeHTML(c)+(c.lounge?'<span class="badge">✈️ Lounge access</span>':"")+(rewardTypeLabel(c)?'<span class="badge">'+esc(rewardTypeLabel(c))+'</span>':"")+(isUpiCard(c) ? '<span class="badge upi">📱 UPI Ready</span><span class="badge">UPI earns '+fmtPct(c.rates[4])+' on everyday spends</span>' : "")+'</div>';
   h+='<ul class="benefits">'+bullets.map(function(x){return '<li><span class="tick">✓</span><span>'+x+'</span></li>';}).join("")+'</ul>';
-  if(c.upi){
+  if(isUpiCard(c)){
     var upiEarn=Math.min(state.spends[4]*c.rates[4], c.cap)*12;
     if(upiEarn>0) h+='<div class="upi-line">📱 UPI: link this RuPay card to GPay / PhonePe — your ₹'+fmtPlain(state.spends[4])+'/mo everyday UPI spends could earn ≈ '+fmt(upiEarn)+'/yr here. Debit-card UPI earns ₹0.</div>';
     else h+='<div class="upi-line">📱 UPI: link this RuPay card to GPay / PhonePe — it earns '+fmtPct(c.rates[4])+' back on UPI & everyday scans. Debit-card UPI earns ₹0.</div>';
@@ -1051,9 +1651,9 @@ function showcaseHTML(scored, opts){
   if(!opts.headerOnly){
     scUid++;
     h+='<div class="btn-row2"><a class="apply-btn" href="'+esc(c.url)+'" target="_blank" rel="noopener">APPLY NOW →</a><button type="button" class="ben-btn" data-ben="'+scUid+'">SEE BENEFITS →</button></div>';
-    h+='<div class="detail-area" data-detail="'+scUid+'"><b>All benefits</b><ul>'
+    h+='<div class="detail-area" data-detail="'+scUid+'"><b>All benefits</b>'+networkDetailHTML(c)+'<ul>'
       +hl.map(function(x){return '<li>✓ '+esc(x)+'</li>';}).join("")
-      +'</ul><p style="margin:8px 0 0">🎬 '+esc(scenarioLine(c))+'</p><p style="margin:6px 0 0">💳 '+esc(limitGuide())+'</p></div>';
+      +'</ul><p style="margin:8px 0 0">🎬 '+esc(scenarioLine(c))+'</p><p style="margin:6px 0 0">💳 '+esc(limitGuide())+'</p>'+feesDetailHTML(c, scored)+extrasHTML(c)+earnTableHTML(c)+milestoneHTML(c)+loungeDetailHTML(c)+notesHTML(c)+'</div>';
   }
   h+='</div>';
   return h;
@@ -1094,7 +1694,7 @@ function wireShowcase(root){
 }
 function bestUpiPick(){
   if(!state.results) return null;
-  var upis=state.results.filter(function(s){ return s.card.upi || s.card.network==="RuPay"; });
+  var upis=state.results.filter(function(s){ return isUpiCard(s.card); });
   if(!upis.length) return null;
   upis.sort(function(a,b){ return b.net-a.net; });
   return upis[0];
@@ -1112,6 +1712,8 @@ function renderResult(){
   var finScored = state.finalCard;
   var pLine = finScored ? purposeScenarioLine(finScored.card) : "";
   if(pLine) warnHtml += '<div class="info-card ic-scen" style="margin:12px 0"><b>🎬 In your real life</b>'+esc(pLine)+'</div>';
+  var leadScored = (!state.payFull && state.safetyPick) ? state.safetyPick : (finScored || best);
+  warnHtml += networkFitHTML(leadScored);
   $("result-warn").innerHTML = warnHtml;
   var h="";
   var shownIds = {};
@@ -1167,8 +1769,8 @@ function renderResult(){
   document.querySelectorAll("[data-tier-all]").forEach(function(btn){ btn.classList.toggle("on", btn.getAttribute("data-tier-all")===state.tierAll); });
   var list="";
   state.results.forEach(function(s){
-    if(state.upiAll && !(s.card.upi || s.card.network==="RuPay")) return;
-    if(!tierMatches(s.card.fee, state.tierAll)) return;
+    if(state.upiAll && !isUpiCard(s.card)) return;
+    if(!tierMatches(tierFeeOf(s.card), state.tierAll)) return;
     list+=showcaseHTML(s,{badge:{text:catBadge(s.card),cls:""},compact:true});
   });
   $("allcards-list").innerHTML=list || '<p class="sub">No cards in this fee tier match your filters yet — try All or another tier.</p>';
@@ -1184,7 +1786,7 @@ $("btn-to-compare").addEventListener("click", function(){ renderCompare(); show(
 /* ================= COMPARE ================= */
 function scoredFor(id){
   if(state.results) for(var i=0;i<state.results.length;i++) if(state.results[i].card.id===id) return state.results[i];
-  var c=cardById(id); return c?scoreCard(c):null;
+  var c=cardById(id); return (c && !c.unverified && !c.rankExcluded)?scoreCard(c):null;
 }
 function renderCompare(){
   if(!state.results) runEngine();
@@ -1194,7 +1796,7 @@ function renderCompare(){
   var pk='<p class="kh-h">🎴 Choose any 3 cards</p>';
   cols.forEach(function(s, ci){
     var opts="";
-    CARDS.forEach(function(c){ opts+='<option value="'+c.id+'"'+(c.id===s.card.id?" selected":"")+'>'+esc(c.name)+'</option>'; });
+    CARDS.forEach(function(c){ if(c.unverified || c.rankExcluded) return; opts+='<option value="'+c.id+'"'+(c.id===s.card.id?" selected":"")+'>'+esc(c.name)+'</option>'; });
     pk+='<div class="field" style="margin-bottom:10px"><label for="cmp-pick-'+ci+'">Card '+(ci+1)+'</label><select id="cmp-pick-'+ci+'" data-col="'+ci+'" class="cmp-swap" aria-label="Choose card for column '+(ci+1)+'">'+opts+'</select></div>';
   });
   $("cmp-pickers").innerHTML=pk;
@@ -1213,12 +1815,27 @@ function renderCompare(){
     cols.forEach(function(s){ var isW=winnerId&&s.card.id===winnerId.card.id; r+='<td class="'+(isW?"win":"")+'">'+fn(s,isW)+'</td>'; });
     return r+'</tr>';
   }
-  t+=row("Fee / year", function(s){ return s.effFee===0?"₹0 😊":fmt(s.effFee); });
+  t+=row("Fee / year", function(s){ return s.card.feeUnverified ? "Fee not verified" : (s.effFee===0?"₹0 😊":fmt(s.effFee)); });
+  t+=row("Joining fee", function(s){ return esc(joiningFeeText(s.card)); });
+  t+=row("Forex markup", function(s){ return esc(forexText(s.card)); });
   t+=row("Interest %", function(s){ return s.card.apr+"% / year"; });
   t+=row("Rewards / year", function(s){ return fmt(s.rewardsYear); });
   t+=row("YOU SAVE / year", function(s,isW){ return (isW?"★ ":"")+fmt(s.net); }, true);
-  t+=row("Network", function(s){ return '<span class="badge net">'+esc(s.card.network)+'</span>'; });
-  t+=row("UPI Ready", function(s){ return s.card.upi?"✅ Yes":"— No"; });
+  t+=row("Network", function(s){ return '<span class="badge net" data-net-jump="'+esc(s.card.network)+'" role="button" title="About the '+esc(s.card.network)+' network">'+esc(s.card.network)+' →</span>'; });
+  t+=row("Network & tier", function(s){ var ti=cardTierInfo(s.card); return '<b>'+esc(s.card.network)+'</b> · '+esc(ti.tier)+'<br><span style="color:var(--ink2);font-weight:700">'+esc(ti.meaning)+'.</span><br><span style="color:var(--ink2);font-weight:700">'+esc(networkWhyLine(s.card.network))+'.</span>'; });
+  t+=row("UPI Ready", function(s){ return isUpiCard(s.card)?"✅ Yes":"— No"; });
+  t+=row("Reward type", function(s){ return rewardTypeLabel(s.card) || "See bank page"; });
+  t+=row("Monthly cap", function(s){ return s.card.cap<99999 ? fmt(s.card.cap)+"/mo total (shared)" : "No cap"; });
+  EARN_NAMES.forEach(function(nm, i){
+    t+=row("Earns · "+nm, function(s){
+      return s.card.rates[i]===0 ? '<span style="color:#D93A2B;font-weight:900">0% — nothing</span>' : fmtPct(s.card.rates[i])+" back";
+    });
+  });
+  t+=row("Earns nothing on", function(s){
+    var z=earnsNothingText(s.card);
+    return z ? esc(z) : "Exclusions not verified for this card — check the bank's MITC page before applying.";
+  });
+  t+=row("Lounge access", function(s){ return s.card.lounge ? "✈️ Yes" : "— No"; });
   $("cmp-table").innerHTML=t;
   document.querySelectorAll(".cmp-swap").forEach(function(sel){
     sel.addEventListener("change", function(){
@@ -1259,17 +1876,18 @@ function heroShowcaseHTML(f){
   var h='<div class="hero-show">';
   h+='<div class="bank-head" style="justify-content:center">'+logoTile(b,"lg")+'</div>';
   h+='<div class="hero-name">'+esc(c.name)+'</div>';
-  h+='<div style="text-align:center;color:rgba(26,23,20,.62);font-weight:800;font-size:13px">'+esc(b?b.name:"")+' · '+esc(c.network)+' · '+esc(c.category)+'</div>';
-  h+='<div class="badges" style="justify-content:center;margin:8px 0 0">'+tierBadgeHTML(c.fee)+cautionBadgeHTML(c)+'</div>';
+  h+='<div style="text-align:center;color:rgba(26,23,20,.62);font-weight:800;font-size:13px">'+esc(b?b.name:"")+' · <span data-net-jump="'+esc(c.network)+'" role="button" title="About the '+esc(c.network)+' network" style="text-decoration:underline">'+esc(c.network)+'</span> · '+esc(c.category)+'</div>';
+  h+='<div class="net-why" style="text-align:center">🌐 <b>'+esc(c.network)+':</b> '+esc(networkWhyLine(c.network))+'</div>';
+  h+='<div class="badges" style="justify-content:center;margin:8px 0 0">'+tierBadgeForCard(c)+cautionBadgeHTML(c)+'</div>';
   h+='<div class="hero-panel" style="margin-top:14px"><span class="panel-badge">YOUR FINAL CARD</span>'
     +'<div class="cc-visual '+cs.cls+' win-ring" role="img" aria-label="'+esc(c.name)+' card visual, '+esc(c.network)+' network">'
-    +'<div class="cc-top"><span class="cc-bank">'+esc(b?b.name:"")+'</span><span class="cc-net">'+esc(c.network)+'</span></div>'
+    +'<div class="cc-top"><span class="cc-bank">'+esc(b?b.name:"")+'</span><span class="cc-net" data-net-jump="'+esc(c.network)+'" role="button" title="About the '+esc(c.network)+' network">'+esc(c.network)+'</span></div>'
     +'<div class="cc-mid"><span class="cc-chip"></span><span class="cc-waves">'+waves+'</span></div>'
     +'<div class="cc-name">'+esc(shortName(c))+'</div><div class="cc-sub">Credit Card</div>'
     +'</div><div class="cc-shadow"></div></div>';
   h+='<div class="hero-save-lbl" style="margin-top:14px">You save every year</div><div class="hero-save">'+fmt(f.net)+'</div>';
   h+='<ul class="benefits">'+bullets.map(function(x){return '<li><span class="tick" style="color:#1E7A3C">✓</span><span>'+x+'</span></li>';}).join("")+'</ul>';
-  if(c.network==="RuPay" || c.upi) h+='<div class="upi-line" style="color:#1A1714">📱 UPI Ready — link to GPay / PhonePe and earn on every scan. Debit-card UPI earns ₹0.</div>';
+  if(isUpiCard(c)) h+='<div class="upi-line" style="color:#1A1714">📱 UPI Ready — link to GPay / PhonePe and earn on every scan. Debit-card UPI earns ₹0.</div>';
   h+='</div>';
   return h;
 }
@@ -1293,7 +1911,7 @@ function renderFinal(){
   } else {
     why.push("Interest is <b>"+c.apr+"%/year</b>"+(state.payFull?" — and you pay in full, so you pay ₹0 interest.":" — one of the lower rates, which matters when you don't pay in full."));
   }
-  if(c.upi) why.push("It is <b>RuPay — link it to UPI</b> and every scan earns, unlike debit-card UPI (₹0 back).");
+  if(isUpiCard(c)) why.push("It is <b>RuPay — link it to UPI</b> and every scan earns, unlike debit-card UPI (₹0 back).");
   why=why.slice(0,3);
   var h=safetyGateHTML();
   if(!state.payFull && state.safetyPick){
@@ -1305,6 +1923,7 @@ function renderFinal(){
   h+=heroShowcaseHTML(f);
   h+='<div class="verdict '+v.toLowerCase()+'"><div class="vw">'+vWord+'</div><div class="vc">'+esc(vSub)+'</div></div>';
   h+='<div class="why"><ul style="margin:0;padding-left:20px">'+why.map(function(w){return "<li>"+w+"</li>";}).join("")+'</ul></div>';
+  h+=networkFitHTML(f,{hideTie:true});
   var finPurposeLine = purposeScenarioLine(c);
   h+='<div class="info-card ic-scen"><b>🎬 In your real life</b>'+esc(finPurposeLine || scenarioLine(c))+'</div>';
   h+='<div class="info-card ic-limit"><b>💳 Your right limit</b>'+esc(limitGuide())+'</div>';
@@ -1316,7 +1935,8 @@ function renderFinal(){
   h+='<div class="toast" id="copy-toast">Copied! Paste it anywhere to share your result.</div>';
   $("final-body").innerHTML=h;
   $("btn-copy").addEventListener("click", function(){
-    var txt="My CardCompare answer: "+vWord+" — "+c.name+" ("+(b?b.name:"")+", "+c.network+"). I save "+fmt(f.net)+"/year. Fee "+(f.effFee===0?"₹0":fmt(f.effFee))+", interest "+c.apr+"%. "+scenarioLine(c)+" "+limitGuide();
+    var nfText=networkFitHTML(f).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+    var txt="My CardCompare answer: "+vWord+" — "+c.name+" ("+(b?b.name:"")+", "+c.network+"). I save "+fmt(f.net)+"/year. Fee "+(f.effFee===0?"₹0":fmt(f.effFee))+", interest "+c.apr+"%. "+nfText+" "+scenarioLine(c)+" "+limitGuide();
     function done(){ var t=$("copy-toast"); t.style.display="block"; setTimeout(function(){ t.style.display="none"; },2600); }
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done, done); }
     else {
@@ -1346,6 +1966,34 @@ function catalogTileHTML(bank, entry, idx){
   h+='</div></div>';
   return h;
 }
+/* Entirely unverified cards stay visible in Explore with an honest badge and their official
+   link — but show no fee, rate or savings figures and are never scored or ranked. */
+function unverifiedTileHTML(c){
+  var b=bankById(c.bank);
+  var h='<div class="cat-tile"><div class="cat-visual g-blue"><span class="cv-bank">'+esc(b?b.name:"")+'</span><span class="cv-name">'+esc(c.name)+'</span></div>';
+  h+='<div class="cat-info"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="cat-name">'+esc(c.name)+'</span></div>';
+  h+='<div style="margin-top:6px"><span class="badge caution">⚠️ Data being verified — figures being checked on the official bank page</span></div>';
+  h+='<div style="margin-top:6px"><a class="cat-link" href="'+esc(c.url)+'" target="_blank" rel="noopener">View on bank site →</a></div>';
+  h+='</div></div>';
+  return h;
+}
+/* Central Bank Aspire: fee unresolved and programme appears closed, so it is never scored or
+   ranked — it stays visible in Explore with only its verified facts and its official link. */
+function aspireTileHTML(c){
+  var b=bankById(c.bank);
+  var h='<div class="cat-tile"><div class="cat-visual g-blue"><span class="cv-bank">'+esc(b?b.name:"")+'</span><span class="cv-name">'+esc(c.name)+'</span></div>';
+  h+='<div class="cat-info"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="cat-name">'+esc(c.name)+'</span></div>';
+  h+='<div style="margin-top:6px"><span class="badge caution">Fee not verified</span></div>';
+  h+='<ul class="benefits" style="margin-top:8px">'
+    +'<li><span class="tick">✓</span><span>Secured card against a fixed deposit — credit limit is 80% of the FD, up to ₹4,00,000</span></li>'
+    +'<li><span class="tick">✓</span><span>Interest 1.20% per month; up to 55 days interest-free when you pay in full</span></li>'
+    +'<li><span class="tick">✓</span><span>No UPI (Visa card) and no lounge access</span></li>'
+    +'</ul>';
+  h+='<div class="slice-note" style="margin-top:8px">This card is not ranked: its annual fee could not be verified (₹0 / ₹100 / ₹500 all conflict), and the bank\'s credit-card page now redirects to SBI Card — the programme appears closed to new applicants.</div>';
+  h+='<div style="margin-top:6px"><a class="cat-link" href="'+esc(c.url)+'" target="_blank" rel="noopener">View on bank site →</a></div>';
+  h+='</div></div>';
+  return h;
+}
 function catalogFor(bank){
   var scoredNorms=CARDS.filter(function(c){return c.bank===bank.id;}).map(function(c){return normName(c.name);});
   function keep(entry){
@@ -1369,6 +2017,87 @@ function catalogFor(bank){
   }
   return {main:main, partner:partner};
 }
+/* ---- Explore search / lounge / reward-type / sort (Feature 2) ---- */
+function scoredMatchesExplore(c){
+  var b=bankById(c.bank);
+  if(state.expSearch){
+    var q=state.expSearch;
+    if(c.name.toLowerCase().indexOf(q)===-1 && (!b || b.name.toLowerCase().indexOf(q)===-1)) return false;
+  }
+  if(state.upiExplore && !isUpiCard(c)) return false;
+  if(!tierMatches(tierFeeOf(c), state.tierExplore)) return false;
+  if(state.expLounge && !c.lounge) return false;
+  if(state.expRtype!=="all" && c.rtype!==state.expRtype) return false;
+  if(state.expNetwork && state.expNetwork!=="all" && networkKeyOf(c.network)!==state.expNetwork) return false;
+  return true;
+}
+function sortScoredList(list){
+  var mode=state.expSort;
+  list.sort(function(a,b){
+    if(mode==="fee"){ if(a.card.fee!==b.card.fee) return a.card.fee-b.card.fee; return b.net-a.net; }
+    if(mode==="rate"){ var ra=Math.max.apply(null,a.card.rates), rb=Math.max.apply(null,b.card.rates); if(rb!==ra) return rb-ra; return b.net-a.net; }
+    if(mode==="name"){ return a.card.name.localeCompare(b.card.name); }
+    return b.net-a.net;
+  });
+  return list;
+}
+function clearExploreFilters(){
+  state.expSearch=""; state.expLounge=false; state.expRtype="all"; state.expSort="net"; state.expNetwork="all";
+  state.upiExplore=false; state.tierExplore="all";
+  var el=$("exp-search"); if(el) el.value="";
+  var so=$("exp-sort"); if(so) so.value="net";
+  renderExplore();
+}
+function renderExploreFlat(){
+  var scored=[];
+  CARDS.forEach(function(c){ if(scoredMatchesExplore(c)){ var s=scoredFor(c.id); if(s) scored.push(s); } });
+  sortScoredList(scored);
+  /* Catalog cards have no stored lounge or reward-type data, so they appear only when those two filters are off (they sit under "All"). */
+  var catEntries=[];
+  if(!state.expLounge && state.expRtype==="all"){
+    BANKS.forEach(function(b){
+      var cat=catalogFor(b);
+      var all=cat.main.concat(cat.partner||[]);
+      all.forEach(function(e){
+        if(state.expSearch){
+          var q=state.expSearch;
+          if(e[0].toLowerCase().indexOf(q)===-1 && b.name.toLowerCase().indexOf(q)===-1) return;
+        }
+        if(state.expNetwork && state.expNetwork!=="all" && !catalogMatchesNetwork(e[0], state.expNetwork)) return;
+        catEntries.push({bank:b, entry:e});
+      });
+    });
+    catEntries.sort(function(x,y){
+      if(state.expSort==="fee"){
+        var fx=(x.entry[1]===null||x.entry[1]===undefined)?999999:x.entry[1];
+        var fy=(y.entry[1]===null||y.entry[1]===undefined)?999999:y.entry[1];
+        if(fx!==fy) return fx-fy;
+      }
+      return x.entry[0].localeCompare(y.entry[0]);
+    });
+  }
+  var unvCards=[];
+  if(!state.expLounge && state.expRtype==="all"){
+    CARDS.forEach(function(c){ if((c.unverified || c.rankExcluded) && scoredMatchesExplore(c)) unvCards.push(c); });
+  }
+  var total=scored.length+catEntries.length+unvCards.length;
+  var cnt=$("exp-count"); if(cnt) cnt.textContent=total+" cards match your search & filters — across all 16 banks";
+  var h="";
+  if(!total){
+    h='<div class="exp-empty"><b>No cards match — try clearing a filter.</b><br>Loosen the search, or switch a filter off to see more cards.<br><button type="button" class="cta secondary small" id="btn-clear-filters" style="margin-top:12px">Clear all filters</button></div>';
+  } else {
+    scored.forEach(function(s){ h+=showcaseHTML(s,{badge:{text:catBadge(s.card),cls:""},compact:true}); });
+    unvCards.forEach(function(c){ h+= c.rankExcluded ? aspireTileHTML(c) : unverifiedTileHTML(c); });
+    if(catEntries.length){
+      h+='<p class="kh-h" style="margin-top:6px">📚 Full catalog — listed on the official site (not scored yet)</p>';
+      catEntries.forEach(function(item, i){ h+=catalogTileHTML(item.bank, item.entry, i); });
+    }
+  }
+  $("bank-list").innerHTML=h;
+  wireShowcase($("bank-list"));
+  var cb=$("btn-clear-filters");
+  if(cb) cb.addEventListener("click", clearExploreFilters);
+}
 function renderExplore(){
   $("tab-pub").classList.toggle("on", exploreType==="public");
   $("tab-pri").classList.toggle("on", exploreType==="private");
@@ -1376,14 +2105,22 @@ function renderExplore(){
   $("filter-upi").classList.toggle("on", state.upiExplore);
   document.querySelectorAll("[data-tier-exp]").forEach(function(btn){ btn.classList.toggle("on", btn.getAttribute("data-tier-exp")===state.tierExplore); });
   $("upi-filter-note").style.display = state.upiExplore ? "" : "none";
+  var lgBtn=$("filter-lounge"); if(lgBtn) lgBtn.classList.toggle("on", state.expLounge);
+  document.querySelectorAll("[data-rtype]").forEach(function(btn){ btn.classList.toggle("on", btn.getAttribute("data-rtype")===state.expRtype); });
+  document.querySelectorAll("[data-netfilter]").forEach(function(btn){ btn.classList.toggle("on", btn.getAttribute("data-netfilter")===state.expNetwork); });
+  var sortSel=$("exp-sort"); if(sortSel && sortSel.value!==state.expSort) sortSel.value=state.expSort;
+  var flatMode = !!(state.expSearch || state.expLounge || state.expRtype!=="all" || state.expSort!=="net" || (state.expNetwork && state.expNetwork!=="all"));
+  if(flatMode){ renderExploreFlat(); return; }
   var h="";
+  var grandTotal=0;
   BANKS.filter(function(b){return b.type===exploreType;}).forEach(function(b){
     var cards=CARDS.filter(function(c){return c.bank===b.id;});
     var scoredShown = cards.slice();
-    if(state.upiExplore) scoredShown = scoredShown.filter(function(c){ return c.upi || c.network==="RuPay"; });
-    if(state.tierExplore!=="all") scoredShown = scoredShown.filter(function(c){ return tierMatches(c.fee, state.tierExplore); });
+    if(state.upiExplore) scoredShown = scoredShown.filter(function(c){ return isUpiCard(c); });
+    if(state.tierExplore!=="all") scoredShown = scoredShown.filter(function(c){ return tierMatches(tierFeeOf(c), state.tierExplore); });
     var cat=catalogFor(b);
     var total = scoredShown.length + cat.main.length + (cat.partner?cat.partner.length:0);
+    grandTotal+=total;
     var pending = (b.id==="boi" || b.id==="cbi");
     h+='<div class="bank-tile"><div class="bank-head">'+logoTile(b)+'<h3>'+esc(b.name)+'</h3><span class="type-tag '+(b.type==="public"?"pub":"pri")+'">'+(b.type==="public"?"Govt":"Private")+'</span></div>';
     if(pending){
@@ -1395,6 +2132,8 @@ function renderExplore(){
     h+='<button type="button" class="bank-toggle" data-bank-toggle="'+b.id+'">'+(state.openBanks[b.id]?"Hide cards ↑":"See all cards ↓")+'</button>';
     h+='<div class="bank-body'+(state.openBanks[b.id]?" open":"")+'" data-bank-body="'+b.id+'">';
     scoredShown.forEach(function(c){
+      if(c.unverified){ h+=unverifiedTileHTML(c); return; }
+      if(c.rankExcluded){ h+=aspireTileHTML(c); return; }
       var s=scoredFor(c.id);
       if(s) h+=showcaseHTML(s,{badge:{text:catBadge(c),cls:""},compact:true});
     });
@@ -1411,6 +2150,7 @@ function renderExplore(){
     }
     h+='</div></div>';
   });
+  var cntEl=$("exp-count"); if(cntEl) cntEl.textContent=grandTotal+" cards listed in the "+(exploreType==="public"?"Government":"Private")+" banks below — or search above to look across all 16 banks";
   $("bank-list").innerHTML=h;
   wireShowcase($("bank-list"));
   document.querySelectorAll("[data-bank-toggle]").forEach(function(btn){
@@ -1427,6 +2167,49 @@ $("filter-all").addEventListener("click", function(){ state.upiExplore=false; re
 $("filter-upi").addEventListener("click", function(){ state.upiExplore=true; renderExplore(); });
 document.querySelectorAll("[data-tier-exp]").forEach(function(btn){
   btn.addEventListener("click", function(){ state.tierExplore=btn.getAttribute("data-tier-exp"); renderExplore(); });
+});
+(function wireExploreSearch(){
+  var inp=$("exp-search");
+  if(inp) inp.addEventListener("input", function(){ state.expSearch=this.value.trim().toLowerCase(); renderExplore(); });
+  var lg=$("filter-lounge");
+  if(lg) lg.addEventListener("click", function(){ state.expLounge=!state.expLounge; renderExplore(); });
+  document.querySelectorAll("[data-rtype]").forEach(function(btn){
+    btn.addEventListener("click", function(){ state.expRtype=btn.getAttribute("data-rtype"); renderExplore(); });
+  });
+  document.querySelectorAll("[data-netfilter]").forEach(function(btn){
+    btn.addEventListener("click", function(){ state.expNetwork=btn.getAttribute("data-netfilter"); renderExplore(); });
+  });
+  var so=$("exp-sort");
+  if(so) so.addEventListener("change", function(){ state.expSort=this.value; renderExplore(); });
+})();
+
+/* ================= NETWORKS WIRING (Feature 2) ================= */
+document.addEventListener("click", function(e){
+  var t = e.target && e.target.closest ? e.target.closest("[data-net-jump]") : null;
+  if(t){ goNetwork(t.getAttribute("data-net-jump")); }
+});
+(function wireNetworksHome(){
+  var hb=$("btn-networks-home");
+  if(hb) hb.addEventListener("click", function(){ show("networks"); });
+})();
+var FIT_MAP={
+  upi:{nets:["rupay"], reason:"📱 RuPay — the only network whose credit cards link to UPI. Scan any UPI QR and pay from the credit card."},
+  abroad:{nets:["visa","mastercard"], reason:"✈️ Visa / Mastercard — best international acceptance, accepted almost everywhere abroad."},
+  lounge:{nets:["visa","mastercard","rupay","amex"], reason:"🛋️ Higher tiers: Visa Signature / Infinite, Mastercard World / World Elite, RuPay Select, Amex Platinum. Note: the bank decides the actual lounge count — check the card itself, not just the tier."},
+  premium:{nets:["amex","diners"], reason:"💎 American Express / Diners Club — premium rewards and perks, but fewer shops accept them in India."},
+  india:{nets:["visa","mastercard","rupay","amex","diners","discover","jcb"], reason:"🏠 Any network works in India — Visa, Mastercard and RuPay are accepted widest, and RuPay cards are often lifetime-free."}
+};
+document.querySelectorAll("[data-fit]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var key=btn.getAttribute("data-fit");
+    var f=FIT_MAP[key]; if(!f) return;
+    document.querySelectorAll("[data-fit]").forEach(function(b){ b.classList.toggle("on", b===btn); });
+    document.querySelectorAll("[data-netcard]").forEach(function(card){
+      card.classList.toggle("fit-on", f.nets.indexOf(card.getAttribute("data-netcard"))>-1);
+    });
+    var r=$("fit-reason");
+    if(r){ r.textContent=f.reason; r.classList.add("show"); }
+  });
 });
 
 /* ================= INIT ================= */
