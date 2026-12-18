@@ -969,6 +969,49 @@ function scoreCard(c,p){
   return {card:c,monthlyRewards:capped,rewardsYear:rewards,effFee:effFee,interestCost:interest,
     netBeforeInterest:rewards-effFee,net:interest==null?null:rewards-effFee-interest};
 }
+/* A waived fee is not a zero-fee card: always name the list fee, the waiver
+   spend and what is actually charged, so "Fee ₹0" never sits unexplained
+   next to a published annual fee. Net maths is unchanged. */
+function feeChargedLabel(x){
+  var c=x.card;
+  if(c.feeUnverified)return "annual fee not verified";
+  if(c.fee===0)return (c.extra&&c.extra.joiningFee>0)?"₹0 annual fee (joining fee "+inr(c.extra.joiningFee)+")":"₹0 annual fee, lifetime free";
+  if(x.effFee===0&&c.waiver>0)return inr(c.fee)+" fee, waived at "+(c.waiverExclusive?"more than ":"")+inr(c.waiver)+" spend — ₹0 charged for you";
+  if(c.waiver>0)return inr(c.fee)+" fee charged for you (waived at "+(c.waiverExclusive?"more than ":"")+inr(c.waiver)+" spend)";
+  return inr(c.fee)+" annual fee charged for you";
+}
+function feeChargedShort(x){
+  var c=x.card;
+  if(c.feeUnverified)return "Not verified";
+  if(c.fee===0)return "₹0";
+  if(x.effFee===0&&c.waiver>0)return "₹0 charged ("+inr(c.fee)+" fee waived at "+(c.waiverExclusive?"more than ":"")+inr(c.waiver)+" spend)";
+  return inr(x.effFee)+" charged";
+}
+function listFeeLabel(c){
+  if(c.feeUnverified)return "annual fee not verified";
+  if(c.fee===0)return (c.extra&&c.extra.joiningFee>0)?"₹0 annual fee":"₹0 annual fee, lifetime free";
+  return inr(c.fee)+" annual fee"+(c.waiver>0?", waived at "+(c.waiverExclusive?"more than ":"")+inr(c.waiver)+" spend":"");
+}
+/* Honest gap wording for every priority: never "saves -₹X more". For the
+   lowest-interest priority the comparison is the APR first, then net. */
+function gapVsOwnCopy(res){
+  if(!res.ownBest||!res.best)return "";
+  var gap=res.best.net-res.ownBest.net, own=shortName(res.ownBest.card);
+  if(profile.priority==="safety"){
+    var base="Lowest interest ("+res.best.card.apr+"% APR) against your bank’s safest, "+own+" at "+res.ownBest.card.apr+"% APR";
+    if(gap<0)return base+"; your bank’s best saves "+inr(-gap)+"/yr more in net value but charges higher interest.";
+    if(gap>0)return base+", and it also saves "+inr(gap)+" a year more in net value.";
+    return base+", with the same net value a year.";
+  }
+  if(gap>0)return "It saves "+inr(gap)+" a year more than your bank’s best card"+(gap>OWN_BANK_MARGIN?" — more than the ₹3,000 own-bank margin.":" — inside the ₹3,000 own-bank margin, so changing banks is a small gain; it is shown first only because you chose to explore other banks.");
+  if(gap<0)return "Your bank’s best card, "+own+", saves "+inr(-gap)+" a year more in net value; this card is first only for the priority you picked.";
+  return "It saves the same a year as your bank’s best card.";
+}
+function netDiffCopy(diff,otherName){
+  if(diff>0)return "Would save "+inr(diff)+" a year more than the recommendation above.";
+  if(diff<0)return "Saves "+inr(-diff)+" a year less than the recommendation above.";
+  return "Saves the same as the recommendation above.";
+}
 function netPref(p){
   if(p.purpose==="travel")return{nets:["Visa","Mastercard"],label:"international acceptance"};
   if(p.purpose==="first")return{nets:["RuPay"],label:"UPI linking"};
@@ -1049,6 +1092,12 @@ function analyse(p){
     return b.net-a.net<=margin;
   }
   var choice=bankChoiceOf(p);
+  var safetyPick=safetyPickOf(scored,p);
+  var zeroFeePick=scored.filter(function(x){return x.card.fee===0&&!x.card.feeUnverified;}).sort(function(a,b){return b.net-a.net;})[0]||null;
+  /* Zero fee means a ₹0 list fee. In present-bank mode, if the bank has no
+     scored ₹0-fee card, there is no zero-fee winner to hero — final stays
+     null and the closest waived-fee card is shown below, labelled as such. */
+  var zeroFeePresentUnavailable=p.priority==="zerofee"&&choice==="present"&&!!ownBank&&!!ownBest&&ownBest.card.fee!==0;
   var verdict="SHIFT", final=best;
   /* The customer's bank choice decides the pool for the MAIN recommendation:
      - present: only the own bank's best eligible scored card (or keeping the
@@ -1078,9 +1127,17 @@ function analyse(p){
       else{verdict="UPGRADE";final=ownBest;}
     }
   }
+  /* Golden Rule: safety before savings. If the bill may not be paid in
+     full, the safest pick is the main recommendation (hero + Apply),
+     whatever the priority or bank choice; the rewards winner is shown
+     below, labelled not recommended while the bill is not paid in full. */
+  if(!p.payFull&&safetyPick){verdict="SAFETY";final=safetyPick;}
+  else if(zeroFeePresentUnavailable){verdict="ZERO_FEE_UNAVAILABLE";final=null;}
   var typicalInterest=Math.round(totalSpend(p)*(((bestOverall&&bestOverall.card.apr!=null)?bestOverall.card.apr:42)/100)*0.5);
   var modeLine="";
-  if(p.priority==="zerofee"&&bestOverall&&best)modeLine="Best overall is "+bestOverall.card.name+" ("+inr(bestOverall.card.fee)+"/yr fee). You picked zero fee, so here is your best ₹0-fee card.";
+  if(!p.payFull&&safetyPick)modeLine="Safety before savings: because the bill may not be paid in full, the safest card leads. Waiting until you can pay the full bill is also smart.";
+  else if(zeroFeePresentUnavailable)modeLine="Your present bank has no scored ₹0-fee card for this income band, so no card is shown as a zero-fee winner from your bank.";
+  else if(p.priority==="zerofee"&&bestOverall&&best&&best.card.fee===0)modeLine="Best overall is "+bestOverall.card.name+" ("+inr(bestOverall.card.fee)+"/yr fee). You picked zero fee, so here is your best ₹0-fee card.";
   else if(p.priority==="safety")modeLine="Lowest interest first, if a month goes wrong, this card costs you the least.";
   else if(closeEnough)modeLine="Almost the same savings, lower fee, safer pick.";
   var networkTieNote="";
@@ -1089,7 +1146,6 @@ function analyse(p){
     modeLine=networkTieNote;
   }
   var upiPick=scored.filter(function(x){return isUpi(x.card);}).sort(function(a,b){return b.net-a.net;})[0]||null;
-  var zeroFeePick=scored.filter(function(x){return x.card.fee===0&&!x.card.feeUnverified;}).sort(function(a,b){return b.net-a.net;})[0]||null;
   var ids=[];
   if(present)ids.push(present.card.id);
   if(ownBest&&(!present||ownBest.card.id!==present.card.id))ids.push(ownBest.card.id);
@@ -1098,7 +1154,7 @@ function analyse(p){
   var otherBest=scored.filter(function(x){return x.card.bank!==p.bankId;})[0]||null;
   var otherPick=pickBest(scored.filter(function(x){return x.card.bank!==p.bankId;}),p);
   return {scored:scored,best:best,bestOverall:bestOverall,present:present,ownBest:ownBest,ownBank:ownBank,ownStatus:ownStatus,ownGap:(ownBest&&best?best.net-ownBest.net:null),final:final,verdict:verdict,bankChoice:choice,otherBest:otherBest,otherPick:otherPick,
-    safetyPick:safetyPickOf(scored,p),upiPick:upiPick,zeroFeePick:zeroFeePick,typicalInterest:typicalInterest,
+    safetyPick:safetyPick,upiPick:upiPick,zeroFeePick:zeroFeePick,typicalInterest:typicalInterest,zeroFeePresentUnavailable:zeroFeePresentUnavailable,
     modeLine:modeLine,closeEnough:closeEnough,networkTieNote:networkTieNote,defaultCompareIds:ids.slice(0,3)};
 }
 function presetProfile(pr,keepBank){
@@ -1304,7 +1360,7 @@ function cardTile(c,opts){
   if(tier&&c.fee!==0)badges+='<span class="badge">'+esc(tier.long)+'</span>';
   if(isUpi(c)&&tileBadge(c)!=="UPI ready")badges+='<span class="badge brand">UPI ready</span>';
   if(c.lounge)badges+='<span class="badge">Lounge</span>';
-  var feeTxt=c.feeUnverified?"Not verified":(c.fee===0?((c.extra&&c.extra.joiningFee>0)?"₹0/yr + joining fee":"Lifetime free"):inr(c.fee)+"/yr");
+  var feeTxt=c.feeUnverified?"Not verified":(c.fee===0?((c.extra&&c.extra.joiningFee>0)?"₹0/yr + joining fee":"Lifetime free"):inr(c.fee)+"/yr"+(c.waiver>0?" · waived at "+(c.waiverExclusive?"more than ":"")+inr(c.waiver)+" spend":""));
   var benefits=whyBullets(c).slice(0,2);
   if(c.extra&&c.extra.welcome&&!/no welcome/i.test(c.extra.welcome))benefits.push("Welcome: "+c.extra.welcome);
   else if(c.lounge&&c.extra&&(c.extra.loungeDomestic||c.extra.loungeInternational))benefits.push("Lounge: "+[c.extra.loungeDomestic,c.extra.loungeInternational].filter(Boolean).join(" · "));
@@ -1488,9 +1544,9 @@ function renderHome(){
   ].map(function(s){return '<div class="step"><div class="row"><span class="n">'+s[0]+'</span><span class="ic">'+s[1]+'</span></div><h3>'+s[2]+'</h3><p>'+s[3]+'</p></div>';}).join("");
   var checks=["Your choice first: present bank only, or explore other banks — neither assumed","Points counted at their redemption value","Monthly caps and fee waivers included","If your current card is already best, we say so"]
     .map(function(t){return '<li><span class="ck">✓</span>'+t+'</li>';}).join("");
-  function bar(label,val,max,cls){
+  function bar(label,val,max,cls,display){
     var w=val===0?0:Math.max(3,Math.round(val/max*100));
-    return '<div class="bar-row"><div class="r"><span class="muted">'+label+'</span><span class="tnum" style="font-weight:500">'+inr(val)+'</span></div><div class="bar"><i class="'+cls+'" style="width:'+w+'%"></i></div></div>';
+    return '<div class="bar-row"><div class="r"><span class="muted">'+label+'</span><span class="tnum" style="font-weight:500">'+(display||inr(val))+'</span></div><div class="bar"><i class="'+cls+'" style="width:'+w+'%"></i></div></div>';
   }
   var barMax=Math.max(sample.rewardsYear,sample.effFee,sample.interestCost,1);
   var firstExample=analyse(presetProfile(PRESETS[6])).final;
@@ -1529,7 +1585,7 @@ function renderHome(){
     +'<div class="preview-meta"><div><div class="bank">'+esc(fb?fb.name.replace(/ \(.*\)/,""):"")+'</div><div class="name">'+esc(shortName(fin.card))+'</div><div class="net">'+esc(networkLabel(fin.card))+(isUpi(fin.card)?" · UPI ready":"")+'</div></div>'
     +'<div class="save"><div class="lab">You would save</div><div class="amt tnum">'+inr(fin.net)+'</div><div class="per">every year, after fees</div></div></div>'
     +'<dl class="preview-stats"><div><dt>Rewards</dt><dd class="tnum">'+inr(fin.rewardsYear)+'</dd></div>'
-    +'<div><dt>Fee</dt><dd class="tnum">'+(fin.effFee===0?"₹0":"-"+inr(fin.effFee))+'</dd></div>'
+    +'<div><dt>Annual fee</dt><dd class="tnum">'+esc(feeChargedLabel(fin))+'</dd></div>'
     +'<div><dt>Interest</dt><dd class="tnum">'+(fin.interestCost?"-"+inr(fin.interestCost):"₹0")+'</dd></div></dl>'
     +'<button type="button" class="preview-btn" id="preview-breakdown">See the breakdown — your bank, your choice →</button>'
     +'<p class="preview-note">Preview on '+inr(totalSpend(pp))+'/month spend · your recommendation follows your bank choice</p></div>'
@@ -1547,7 +1603,7 @@ function renderHome(){
     +'<div class="muted" style="font-size:13px">Highest net value</div>'
     +'<div style="font-size:19px;font-weight:600;margin-top:4px">'+esc(shortName(sample.card))+'</div>'
     +'<div class="amt tnum">'+inr(sample.net)+'</div><div class="muted" style="font-size:13px">per year, after the annual fee</div>'
-    +bar("Rewards",sample.rewardsYear,barMax,"")+bar("Annual fee",sample.effFee,barMax,"fee")+bar("Interest",sample.interestCost,barMax,"int")
+    +bar("Rewards",sample.rewardsYear,barMax,"")+bar("Annual fee charged for you",sample.effFee,barMax,"fee",feeChargedShort(sample))+bar("Interest",sample.interestCost,barMax,"int")
     +'</div></div></div></div></section>'
     +'<section class="sec"><div class="wrap"><div class="examples-head"><div><span class="eyebrow brand">Examples</span>'
     +'<h2 class="heading">Cards that rank first for<br>four common patterns.</h2>'
@@ -1660,7 +1716,7 @@ function bankChoiceField(){
     +'</div>'
     +(profile.bankId&&!noOwnBank&&!choice?'<div class="alert gold">Choose one to continue. Neither option is assumed.</div>':"")
     +(choice==="present"&&own?'<div class="alert brand">You chose <b>your present bank</b>. Another bank will not become the main recommendation, even if it saves more than ₹3,000 a year.</div>':"")
-    +(choice==="explore"&&own?'<div class="alert brand">You chose to <b>explore other banks</b>. If another bank wins for your priority, we will show how much more it saves than '+esc(ownName)+'’s best card.</div>':"")
+    +(choice==="explore"&&own?'<div class="alert brand">You chose to <b>explore other banks</b>. If another bank wins for your priority, we will show the honest gap against '+esc(ownName)+'’s best card — savings, fee and interest rate.</div>':"")
     +'</div>';
 }
 function recommendedBox(){
@@ -1675,6 +1731,14 @@ function recommendedBox(){
   }
   if(!hasSpend()){
     return head+'<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Your spending starts at <b>₹0</b> — nothing is pre-filled. Drag the sliders in the spending step, and only the amount you set is calculated.</p></div>';
+  }
+  if(!profile.payFull&&res.final){
+    var rw=res.bestOverall;
+    return head+'<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)"><b>Safety before savings.</b> You may not pay the full bill, so the safest card is the main recommendation — not the highest-rewards card. Waiting until you can pay the full bill is also smart. Interest below is each card’s own figure, worked out from its own rate.</p>'
+      +recRow("Safest pick · main recommendation",res.final)
+      +(rw&&rw.card.id!==res.final.card.id?recRow("Highest rewards · not recommended while the bill isn’t paid in full",rw)
+        +'<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)">'+esc(shortName(rw.card))+' would charge about <b>'+inr(rw.interestCost)+' a year</b> in interest at '+rw.card.apr+'% APR on this spending, against <b>'+inr(res.final.interestCost)+' a year</b> at '+res.final.card.apr+'% APR for the safest pick. Rewards never justify debt.</p>':"")
+      +'</div>';
   }
   if(profile.bankId==="other"||profile.bankId==="none"){
     var fin0=res.final;
@@ -1693,6 +1757,11 @@ function recommendedBox(){
   }else if(res.ownStatus==="apr-unverified"){
     html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Your bank is <b>'+esc(bname)+'</b>, but its scored card’s interest rate is not verified, and you may not pay the full bill — so we do not rank it until that rate is confirmed.'+(res.bankChoice==="present"?' Because you chose your present bank, another bank is <b>not</b> made the main recommendation. You can switch to “Explore other banks” for the best card with a verified interest rate.':' Because you chose to explore other banks, this is the best card overall with a verified interest rate:')+'</p>'
       +(res.bankChoice==="present"?(res.otherPick?recRow("Other option · not the main recommendation",res.otherPick):""):(res.final?recRow("Best overall · verified interest",res.final):""));
+  }else if(res.ownBest&&res.zeroFeePresentUnavailable){
+    html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)"><b>'+esc(bname)+' has no scored ₹0-fee card for this income band.</b> Zero annual fee means a ₹0 list fee, so no '+esc(bname)+' card is shown as your zero-fee winner. The closest card in your bank is below, labelled honestly, and the best true ₹0-fee card from other banks is under it.</p>'
+      +recRow("Closest in your bank · not a zero-fee card",res.ownBest)
+      +'<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)">'+esc(shortName(res.ownBest.card))+': <b>'+esc(feeChargedLabel(res.ownBest))+'</b> — not a zero-fee card, because the list fee is '+inr(res.ownBest.card.fee)+' a year.</p>'
+      +(res.zeroFeePick?recRow("Best true ₹0-fee card · other bank, for comparison",res.zeroFeePick):"");
   }else if(res.ownBest){
     var presentMode=res.bankChoice==="present";
     html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">'
@@ -1707,22 +1776,21 @@ function recommendedBox(){
         +'<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)">'
         +(finalIsOwn
           ? 'This is from your bank, where you have your account.'
-          : 'It saves <b>'+inr(res.ownGap)+' a year more</b> than your bank’s best card'+(res.ownGap>OWN_BANK_MARGIN?' — more than the ₹3,000 own-bank margin.':' — inside the ₹3,000 own-bank margin, so changing banks is a small gain; it is shown first only because you chose to explore other banks.'))
+          : esc(gapVsOwnCopy(res)))
         +'</p>';
     }else if(presentMode){
       var otherPick=res.otherPick;
       html+='<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)">This stays the main recommendation because you chose your present bank.'
         +(otherPick&&otherPick.net>res.ownBest.net
-          ? ' The best other-bank option for your priority, '+esc(shortName(otherPick.card))+', would save <b>'+inr(otherPick.net-res.ownBest.net)+' a year more</b>'+(otherPick.net-res.ownBest.net>OWN_BANK_MARGIN?' — more than ₹3,000 —':' —')+' but it is shown at the bottom of the full result as another option, not the main recommendation.'
-          : ' No other-bank card beats it for your priority on the spending you set.')+'</p>';
+          ? ' The best other-bank option for your priority, '+esc(shortName(otherPick.card))+(profile.priority==="safety"?' ('+otherPick.card.apr+'% APR)':'')+', would save <b>'+inr(otherPick.net-res.ownBest.net)+' a year more</b> in net value'+(otherPick.net-res.ownBest.net>OWN_BANK_MARGIN?' — more than ₹3,000 —':' —')+' but it is shown at the bottom of the full result as another option, not the main recommendation.'
+          : profile.priority==="safety"&&otherPick
+            ? ' The safest other-bank option, '+esc(shortName(otherPick.card))+' at '+otherPick.card.apr+'% APR, is shown at the bottom of the full result as another option, not the main recommendation.'
+            : ' No other-bank card beats it for your priority on the spending you set.')+'</p>';
     }else{
       html+='<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)">You explored other banks, and your own bank still wins for your priority'
         +(res.otherPick&&res.otherPick.net>res.ownBest.net
-          ? ' after the close-enough rules, even though '+esc(shortName(res.otherPick.card))+' is '+inr(res.otherPick.net-res.ownBest.net)+' a year ahead on raw net value.'
+          ? ' for your priority, even though '+esc(shortName(res.otherPick.card))+' is '+inr(res.otherPick.net-res.ownBest.net)+' a year ahead on raw net value.'
           : '. No other-bank card beats it on the spending you set.')+'</p>';
-    }
-    if(profile.priority==="zerofee"&&res.final&&res.final.card.fee!==0){
-      html+='<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)"><b>Please note:</b> your bank has no scored ₹0-fee card for this income band, so this closest present-bank card charges '+inr(res.final.card.fee)+' a year and does not meet your zero-fee priority. ₹0-fee other-bank options are shown at the bottom of the full result.</p>';
     }
     if(profile.priority==="safety"&&res.final&&res.safetyPick&&res.safetyPick.card.id!==res.final.card.id){
       html+='<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)"><b>Please note:</b> the safest card overall is '+esc(shortName(res.safetyPick.card))+' at '+res.safetyPick.card.apr+'% interest a year. It is shown in the full result; your present-bank card above is the safest eligible card from your bank.</p>';
@@ -1734,9 +1802,9 @@ function recommendedBox(){
     return '<div style="display:flex;justify-content:space-between;gap:16px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px">'
       +'<div style="min-width:0"><div class="eyebrow muted" style="font-size:11px">'+esc(label)+'</div>'
       +'<a href="#/card/'+x.card.id+'" style="font-weight:600;font-size:16px;display:block;margin-top:5px">'+esc(x.card.name)+'</a>'
-      +'<div class="muted" style="font-size:12.5px;margin-top:3px">'+esc(cb?cb.name.replace(/ \(.*\)/,""):"")+' · '+(x.card.fee===0?"₹0 annual fee":inr(x.card.fee)+" annual fee")+' · '+esc(networkLabel(x.card))+(x.card.minInc==null?' · eligibility not verified':'')+'</div></div>'
+      +'<div class="muted" style="font-size:12.5px;margin-top:3px">'+esc(cb?cb.name.replace(/ \(.*\)/,""):"")+' · '+esc(feeChargedLabel(x))+' · '+esc(networkLabel(x.card))+(x.card.apr!=null?' · '+x.card.apr+'% APR':'')+(x.card.minInc==null?' · eligibility not verified':'')+'</div></div>'
       +'<div style="text-align:right;flex-shrink:0"><div class="tnum" style="font-weight:600;color:var(--brand);font-size:17px">'+inr(x.net)+'/yr</div>'
-      +'<div class="muted" style="font-size:11.5px">net, after fee</div></div></div>';
+      +'<div class="muted" style="font-size:11.5px">net, after fee'+(x.interestCost?' &amp; interest':'')+'</div></div></div>';
   }
 }
 function findSidePanel(){
@@ -1760,6 +1828,10 @@ function findSidePanel(){
       +'<button type="button" class="btn btn-dark" style="width:100%;margin-top:20px;padding:13px" data-goto-step="2">Set your spending</button></div>';
   }
   if(!fin){
+    if(res.verdict==="ZERO_FEE_UNAVAILABLE")return '<div class="panel side-panel"><span class="eyebrow brand">Zero annual fee</span>'
+      +'<h3 class="heading" style="font-size:20px;margin-top:12px">No ₹0-fee card in your present bank.</h3>'
+      +'<p class="muted" style="line-height:1.6">'+esc(res.ownBank?res.ownBank.name.replace(/ \(.*\)/,""):"Your bank")+' has no scored ₹0-fee card for this income band, so no card from your bank is shown as a zero-fee winner. The closest card in your bank, '+(res.ownBest?esc(shortName(res.ownBest.card))+" ("+esc(feeChargedLabel(res.ownBest))+") — not a zero-fee card":"")+', and the best true ₹0-fee card from other banks are in the full result.</p>'
+      +'<a class="btn btn-dark" style="width:100%;margin-top:20px;padding:13px" href="#/result">Open the full result →</a></div>';
     if(res.verdict==="OWN_UNAVAILABLE")return '<div class="panel side-panel"><span class="eyebrow brand">In my present bank</span>'
       +'<h3 class="heading" style="font-size:20px;margin-top:12px">No present-bank recommendation yet.</h3>'
       +'<p class="muted" style="line-height:1.6">Your bank has no scored, eligible card we can honestly recommend for these answers, so another bank is not made the main recommendation. Switch to “Explore other banks” if you want the best overall.</p>'
@@ -1772,17 +1844,25 @@ function findSidePanel(){
     if(seen[x.card.id]){seen[x.card.id].label+=" · "+label;return;}
     var r={label:label,x:x};seen[x.card.id]=r;rows.push(r);
   }
-  addRow("Best from your bank",res.ownBest);
-  addRow("Recommended",fin);
-  addRow("Best overall",res.best);
+  if(!profile.payFull){
+    addRow("Safest pick · main recommendation",fin);
+    if(res.bestOverall&&res.bestOverall.card.id!==fin.card.id)addRow("Highest rewards · not recommended while the bill isn’t paid in full",res.bestOverall);
+    addRow("Best from your bank · for comparison",res.ownBest);
+  }else{
+    addRow("Best from your bank",res.ownBest);
+    addRow("Recommended",fin);
+    addRow(profile.priority==="safety"?"Safest overall":profile.priority==="zerofee"?"Best ₹0-fee overall":"Best overall",res.best);
+  }
   var ruleRows=rows.map(function(r){
     return '<div class="r"><span class="nm">'+esc(shortName(r.x.card))+'<span class="muted" style="display:block;font-size:11.5px;font-weight:400">'+esc(r.label)+'</span></span><span class="tnum">'+inr(r.x.net)+'/yr</span></div>';
   }).join("");
-  var verdictLine=res.bankChoice==="present"
+  var verdictLine=!profile.payFull
+    ?"Safety before savings — safest pick first ("+fin.card.apr+"% APR). Waiting until you can pay the full bill is also smart."
+    :res.bankChoice==="present"
     ?(res.verdict==="KEEP"?"You chose your present bank — keep your current card.":"You chose your present bank — this card is from your bank.")
     :res.verdict==="UPGRADE"?"You explored other banks — your own bank still wins."
     :res.verdict==="KEEP"?"Your current card is already close to the best."
-    :(res.ownBest?"You chose to explore other banks — this saves "+inr(res.ownGap)+" a year more than your bank’s best."
+    :(res.ownBest?"You chose to explore other banks. "+gapVsOwnCopy(res)
       :res.ownStatus==="no-scored"?"Your bank has no scored card yet, so this is the best overall."
       :res.ownStatus==="not-eligible"?"Your bank’s scored card needs a higher income band, so this is the best eligible overall."
       :res.ownStatus==="apr-unverified"?"Your bank’s scored card has no verified interest rate, so it is left out while the bill may not be paid in full."
@@ -1792,11 +1872,11 @@ function findSidePanel(){
     +'<div style="font-weight:600;font-size:17px;margin-top:16px">'+esc(shortName(fin.card))+'</div>'
     +'<p style="font-size:13px;line-height:1.55;color:var(--brand);font-weight:500;margin:6px 0 0">'+esc(verdictLine)+'</p>'
     +'<div class="muted" style="font-size:12.5px;margin-top:10px">Estimated annual value</div>'
-    +'<div class="amt tnum">'+inr(fin.net)+'</div><div class="muted" style="font-size:12.5px">per year, after the annual fee</div>'
+    +'<div class="amt tnum">'+inr(fin.net)+'</div><div class="muted" style="font-size:12.5px">per year, after fee'+(fin.interestCost?' and interest':'')+'</div>'
     +'<div class="side-rows">'
     +'<div class="r"><span class="muted">Rewards</span><span class="tnum">'+inr(fin.rewardsYear)+'</span></div>'
-    +'<div class="r"><span class="muted">Fee</span><span class="tnum">'+(fin.effFee?"-"+inr(fin.effFee):"₹0")+'</span></div>'
-    +'<div class="r"><span class="muted">Interest</span><span class="tnum">'+(fin.interestCost?"-"+inr(fin.interestCost):"₹0")+'</span></div>'
+    +'<div class="r"><span class="muted">Annual fee</span><span class="tnum" style="text-align:right">'+esc(feeChargedLabel(fin))+'</span></div>'
+    +'<div class="r"><span class="muted">Interest'+(fin.card.apr!=null&&fin.interestCost?' ('+fin.card.apr+'% APR)':'')+'</span><span class="tnum">'+(fin.interestCost?"-"+inr(fin.interestCost):"₹0")+'</span></div>'
     +'<div class="r"><span class="muted">Spend / month</span><span class="tnum">'+inr(totalSpend(profile))+'</span></div></div>'
     +'<div class="top3"><span class="eyebrow muted">How your choice applies</span>'+ruleRows+'</div>'
     +'<a class="btn btn-dark" style="width:100%;margin-top:22px;padding:13px" href="#/result">Open the full result →</a>'
@@ -1887,7 +1967,7 @@ function renderFind(){
       +'<div class="opt-grid">'
       +'<button type="button" class="opt'+(profile.payFull?" on":"")+'" data-payfull="1">Yes, full bill<span class="sub">Interest ₹0</span></button>'
       +'<button type="button" class="opt'+(!profile.payFull?" on":"")+'" data-payfull="0">Not always<span class="sub">Interest applies</span></button></div>'
-      +(!profile.payFull?'<div class="alert danger"><b>Safety before savings.</b> Interest on a typical card for your spending is about <b>'+inr(res2.typicalInterest)+' a year</b>, which is more than most cards return in rewards. It is included in the calculation. Paying only the minimum due keeps interest running on the rest — the safest card is shown clearly in your result.</div>':"")
+      +(!profile.payFull?'<div class="alert danger"><b>Safety before savings.</b> Interest is worked out separately for each card from its own rate'+(res2.safetyPick&&res2.bestOverall&&res2.bestOverall.card.id!==res2.safetyPick.card.id?' — for your spending, the safest pick ('+esc(shortName(res2.safetyPick.card))+', '+res2.safetyPick.card.apr+'% APR) would charge about <b>'+inr(res2.safetyPick.interestCost)+' a year</b>, while the highest-rewards card ('+esc(shortName(res2.bestOverall.card))+', '+res2.bestOverall.card.apr+'% APR) would charge about <b>'+inr(res2.bestOverall.interestCost)+' a year</b>':res2.safetyPick?' — the safest pick ('+esc(shortName(res2.safetyPick.card))+', '+res2.safetyPick.card.apr+'% APR) would charge about <b>'+inr(res2.safetyPick.interestCost)+' a year</b> on this spending':"")+'. That is more than most cards return in rewards. Paying only the minimum due keeps interest running on the rest. Your result will lead with the safest card, and waiting until you can pay the full bill is also smart.</div>':"")
       +'</div>'
       +'<div class="field"><h3 style="font-size:22px" class="heading">What matters most?</h3>'
       +'<div class="opt3">'+priOpts+'</div></div>'
@@ -1993,9 +2073,20 @@ function verdictCopy(res){
   var fin=res.final, b=bankOf(fin.card.bank);
   var bname=b?b.name.replace(/ \(.*\)/,""):"the bank";
   var ownName=res.ownBank?res.ownBank.name.replace(/ \(.*\)/,""):"your bank";
+  if(res.verdict==="SAFETY"){
+    var rw=res.bestOverall;
+    var safetyBody="You may not pay the full bill every month, so safety comes before savings: this is the safest scored card for you at "+fin.card.apr+"% interest a year, and it leads this result — including the Apply button below. On your spending its interest would be about "+inr(fin.interestCost)+" a year"
+      +(rw&&rw.card.id!==fin.card.id?". The highest-rewards card, "+shortName(rw.card)+", would charge about "+inr(rw.interestCost)+" a year at "+rw.card.apr+"% APR, so it is shown below only for comparison and is not recommended while the bill isn’t paid in full":"")
+      +". If money is tight most months, waiting until you can pay the full bill is also smart — rewards never justify debt.";
+    return {tag:"SAFETY FIRST",label:"Bill may not be paid in full",head:"Safest pick first",body:safetyBody,rec:"Recommendation: safest card first"};
+  }
   if(res.verdict==="KEEP"){
     var gapK=res.best?res.best.net-fin.net:0;
     var keepBody;
+    if(profile.priority==="safety"&&fin.card.apr!=null){
+      keepBody="For lowest-interest priority your current card is already the safest choice at "+fin.card.apr+"% interest a year"+(res.best&&res.best.card.id!==fin.card.id?", against "+res.best.card.apr+"% APR for the safest new card ("+shortName(res.best.card)+")":"")+". Changing cards would not make a bad month cheaper.";
+      return {tag:"KEEP",label:res.bankChoice==="present"?"In my present bank":"Current card",head:"Keep your "+shortName(fin.card),body:keepBody,rec:"Recommendation: keep your card"};
+    }
     if(res.bankChoice==="present"&&res.ownBest&&res.ownBest.card.id!==fin.card.id){
       keepBody="You chose a card in your present bank ("+ownName+"). Your current card is close enough to the best new "+ownName+" card ("+shortName(res.ownBest.card)+", "+inr(res.ownBest.net)+"/yr), so keeping it is the honest recommendation."
         +(res.otherPick&&res.otherPick.net>fin.net?" The best other-bank option for your priority, "+shortName(res.otherPick.card)+", would save "+inr(res.otherPick.net-fin.net)+" a year more, but it is shown at the bottom as another option, not the main recommendation, because you chose your present bank.":"");
@@ -2013,8 +2104,7 @@ function verdictCopy(res){
     var upBody;
     if(res.bankChoice==="present"){
       upBody="You chose a card in your present bank, so this is the best eligible scored card from "+bname+", where you have your account, for your priority and spending.";
-      if(profile.priority==="zerofee"&&fin.card.fee!==0)upBody+=" Please note: "+bname+" has no scored ₹0-fee card for this income band, so this closest present-bank card charges "+inr(fin.card.fee)+" a year and does not meet your zero-fee priority. ₹0-fee other-bank options are shown at the bottom.";
-      else if(profile.priority==="safety"&&res.safetyPick&&res.safetyPick.card.id!==fin.card.id)upBody+=" This is the safest eligible card from "+bname+" at "+fin.card.apr+"% interest a year. The safest card overall, "+shortName(res.safetyPick.card)+" at "+res.safetyPick.card.apr+"%, is shown below as another option.";
+      if(profile.priority==="safety"&&res.safetyPick&&res.safetyPick.card.id!==fin.card.id)upBody+=" This is the safest eligible card from "+bname+" at "+fin.card.apr+"% interest a year. The safest card overall, "+shortName(res.safetyPick.card)+" at "+res.safetyPick.card.apr+"%, is shown below as another option.";
       if(res.otherPick&&res.otherPick.net>fin.net){
         var otherGap=res.otherPick.net-fin.net;
         upBody+=" The best other-bank option for your priority, "+shortName(res.otherPick.card)+", would save "+inr(otherGap)+" a year more"+(otherGap>OWN_BANK_MARGIN?" — more than the ₹3,000 own-bank margin —":" — inside the ₹3,000 own-bank margin —")+" but it is shown at the bottom as another option, not the main recommendation, because you chose your present bank.";
@@ -2045,14 +2135,17 @@ function verdictCopy(res){
     body="You chose to explore other banks. Your bank is "+ownName+", but its scored card’s interest rate is not verified, and you may not pay the full bill — so we do not rank it until that rate is confirmed. This is the best card overall with a verified interest rate.";
   }else if(res.ownBest&&res.best){
     if(profile.priority==="safety"){
-      body="You chose to explore other banks. The safest card from your bank is "+shortName(res.ownBest.card)+" at "+res.ownBest.card.apr+"% interest a year. This card charges "+fin.card.apr+"% — lower — so for lowest-interest priority it wins. Your bank’s best is shown below for comparison.";
+      body="You chose to explore other banks. "+gapVsOwnCopy(res)+" Your bank’s safest card is shown below for comparison.";
     }else if(profile.priority==="zerofee"&&res.ownBest.card.fee!==0){
       body="You chose to explore other banks. Your bank’s best card here ("+shortName(res.ownBest.card)+") charges "+inr(res.ownBest.card.fee)+" a year, and you asked for zero annual fee. This ₹0-fee card is the best fit overall; your bank’s best is shown below for comparison.";
     }else{
-      body="You chose to explore other banks. The best card from your bank is "+shortName(res.ownBest.card)+" at "+inr(res.ownBest.net)+" a year. This card saves "+inr(res.ownGap)+" a year more"+(res.ownGap>OWN_BANK_MARGIN?" — more than the ₹3,000 own-bank margin.":" — inside the ₹3,000 own-bank margin, so changing banks is a small gain; it is first only because you chose to explore.")+" Your bank’s best is shown below for comparison.";
+      body="You chose to explore other banks. The best card from your bank is "+shortName(res.ownBest.card)+" at "+inr(res.ownBest.net)+" a year. "+gapVsOwnCopy(res)+" Your bank’s best is shown below for comparison.";
     }
     if(res.present&&res.present.net!=null&&res.present.card.id!==fin.card.id&&profile.presentId.indexOf("listed:")!==0){
-      body+=" It is also worth "+inr(fin.net-res.present.net)+" a year more than your present "+shortName(res.present.card)+".";
+      var pd=fin.net-res.present.net;
+      body+=pd>0?" It is also worth "+inr(pd)+" a year more than your present "+shortName(res.present.card)+"."
+        :pd<0?" Your present "+shortName(res.present.card)+" is worth "+inr(-pd)+" a year more in net value; this card is first only for the priority you picked."
+        :" It is worth the same a year as your present "+shortName(res.present.card)+".";
     }
   }else{
     body="This card gives the best result for your priority on your spending after the annual fee"+(fin.interestCost?" and interest":"")+".";
@@ -2086,6 +2179,32 @@ function renderResult(){
       +'</div></div></section>';
   }
   var res=analyse(profile), fin=res.final;
+  if(!fin&&res.verdict==="ZERO_FEE_UNAVAILABLE"){
+    var zOwnName=res.ownBank?res.ownBank.name.replace(/ \(.*\)/,""):"your bank";
+    var closest=res.ownBest, trueZero=res.zeroFeePick;
+    function zCard(label,x,note){
+      if(!x)return "";
+      var xb=bankOf(x.card.bank);
+      return '<a class="panel mini" style="display:block" href="#/card/'+x.card.id+'"><span class="eyebrow muted">'+esc(label)+'</span>'
+        +'<h3 style="margin-top:10px">'+esc(shortName(x.card))+'</h3>'
+        +'<div class="muted" style="font-size:12.5px;margin-top:3px">'+esc(xb?xb.name.replace(/ \(.*\)/,""):"")+' · '+esc(feeChargedLabel(x))+' · '+esc(networkLabel(x.card))+'</div>'
+        +'<div class="big tnum">'+inr(x.net)+'<span style="font-size:13px;color:var(--muted)"> / year</span></div>'
+        +'<p>'+esc(note)+'</p></a>';
+    }
+    return '<section class="page"><div class="wrap"><div class="panel empty">'
+      +'<span class="eyebrow brand">Zero annual fee · in my present bank</span>'
+      +'<h2 class="heading" style="margin-top:12px">'+esc(zOwnName)+' has no scored ₹0-fee card for this income band.</h2>'
+      +'<p>Zero annual fee means a <b>₹0 list fee</b>. A fee that is only waived after you spend enough is not a zero-fee card, so no '+esc(zOwnName)+' card is shown as your zero-fee winner. The closest card in your bank and the best true ₹0-fee card from other banks are below, labelled honestly.</p>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px"><a class="btn btn-brand" id="result-change-choice" href="#/find">Explore other banks for a true ₹0-fee card →</a>'
+      +(res.ownBank?'<a class="btn btn-outline" href="#/bank/'+res.ownBank.id+'">See all '+esc(zOwnName)+' cards</a>':"")+'</div>'
+      +'</div>'
+      +'<div style="margin-top:56px"><span class="eyebrow brand">Shown below — not a zero-fee winner from your bank</span>'
+      +'<h2 class="heading" style="font-size:clamp(26px,3vw,36px);margin-top:10px">Closest in your bank, and the best true ₹0-fee card.</h2>'
+      +'<div class="grid3" style="margin-top:28px">'
+      +zCard("Closest in your bank · not a zero-fee card",closest,closest?feeChargedLabel(closest)+" — not a zero-fee card, because the list fee is "+inr(closest.card.fee)+" a year.":"")
+      +zCard("Best true ₹0-fee card · other bank",trueZero,trueZero?"₹0 annual fee, lifetime free, and still "+inr(trueZero.net)+" a year back on your spending. It is shown for comparison because you chose your present bank.":"")
+      +'</div></div></div></section>';
+  }
   if(!fin&&res.verdict==="OWN_UNAVAILABLE"){
     var ownName=res.ownBank?res.ownBank.name.replace(/ \(.*\)/,""):"your bank";
     var reason=res.ownStatus==="no-scored"
@@ -2097,7 +2216,7 @@ function renderResult(){
       var xb=bankOf(x.card.bank);
       return '<a class="panel mini" style="display:block" href="#/card/'+x.card.id+'"><span class="eyebrow muted">Other option · not the main recommendation</span>'
         +'<h3 style="margin-top:10px">'+esc(shortName(x.card))+'</h3>'
-        +'<div class="muted" style="font-size:12.5px;margin-top:3px">'+esc(xb?xb.name.replace(/ \(.*\)/,""):"")+' · '+(x.card.fee===0?"₹0 annual fee":inr(x.card.fee)+" annual fee")+' · '+esc(networkLabel(x.card))+'</div>'
+        +'<div class="muted" style="font-size:12.5px;margin-top:3px">'+esc(xb?xb.name.replace(/ \(.*\)/,""):"")+' · '+esc(feeChargedLabel(x))+' · '+esc(networkLabel(x.card))+'</div>'
         +'<div class="big tnum">'+inr(x.net)+'<span style="font-size:13px;color:var(--muted)"> / year</span></div></a>';
     }).join("");
     return '<section class="page"><div class="wrap"><div class="panel empty">'
@@ -2136,14 +2255,14 @@ function renderResult(){
   }
   var waiverNote="";
   if(c.waiver>0){
-    if(fin.effFee===0&&c.fee>0)waiverNote='<p class="muted" style="font-size:13.5px;line-height:1.6;margin:14px 0 0"><b style="color:var(--ink)">Fee waived.</b> Your '+inr(totalSpend(profile)*12)+' annual spend crosses the '+inr(c.waiver)+' waiver threshold, so the '+inr(c.fee)+' fee becomes ₹0.</p>';
+    if(fin.effFee===0&&c.fee>0)waiverNote='<p class="muted" style="font-size:13.5px;line-height:1.6;margin:14px 0 0"><b style="color:var(--ink)">'+inr(c.fee)+' fee, waived at '+inr(c.waiver)+' spend — ₹0 charged for you.</b> Your '+inr(totalSpend(profile)*12)+' annual spend crosses the waiver threshold. This is not a lifetime-free card: spend less in a year and the '+inr(c.fee)+' fee applies.</p>';
     else if(fin.effFee>0)waiverNote='<p class="muted" style="font-size:13.5px;line-height:1.6;margin:14px 0 0">Spend '+(c.waiverExclusive?"more than ":"")+inr(c.waiver)+' in a year and the annual fee is waived. You’re '+inr((c.waiverExclusive?c.waiver+1:c.waiver)-totalSpend(profile)*12)+' short right now.</p>';
   }
   var runnerPool=res.bankChoice==="present"?res.scored.filter(function(x){return x.card.bank===profile.bankId;}):res.scored;
   var runners=runnerPool.filter(function(x){return x.card.id!==c.id;}).slice(0,3).map(function(x){
     return '<a class="runner" href="#/card/'+x.card.id+'"><span class="thumb">'+cardArt(x.card)+'</span>'
       +'<span style="flex:1;min-width:0"><span style="font-weight:600;display:block">'+esc(shortName(x.card))+'</span>'
-      +'<span class="muted" style="font-size:12.5px">'+esc(networkLabel(x.card))+' · '+(x.card.fee===0?"no annual fee":inr(x.card.fee)+" fee")+(isUpi(x.card)?" · UPI ready":"")+(x.card.lounge?" · Lounge":"")+'</span></span>'
+      +'<span class="muted" style="font-size:12.5px">'+esc(networkLabel(x.card))+' · '+esc(feeChargedLabel(x))+(x.card.apr!=null?' · '+x.card.apr+'% APR':'')+(x.interestCost?' · interest '+inr(x.interestCost)+'/yr':'')+(isUpi(x.card)?" · UPI ready":"")+(x.card.lounge?" · Lounge":"")+'</span></span>'
       +'<span class="tnum" style="font-weight:600;color:var(--brand)">'+inr(x.net)+'/yr</span></a>';
   }).join("");
   var compareHref="#/compare?ids="+[c.id].concat(res.scored.filter(function(x){return x.card.id!==c.id;}).slice(0,2).map(function(x){return x.card.id;})).join(",");
@@ -2155,12 +2274,14 @@ function renderResult(){
     +'<div class="r"><dt>Bill payment</dt><dd>'+(profile.payFull?"Full bill, on time":"Not always in full")+'</dd></div>'
     +'<div class="r"><dt>Priority</dt><dd>'+({rewards:"Max savings",zerofee:"Zero fee",safety:"Lowest interest"})[profile.priority]+'</dd></div></div>'
     +bullets([esc(limitLine(profile))+".","A higher limit is still borrowed money.","<b>50-day rule:</b> pay the full bill by the due date and interest is ₹0.","Paying only the minimum due is a trap — interest keeps running on the rest."],"small");
-  var others=[];
-  if(res.ownBest&&res.ownBest.card.id!==c.id)others.push(["Best from your bank · for comparison",res.ownBest,"The best eligible card from "+(res.ownBank?res.ownBank.name.replace(/ \(.*\)/,""):"your bank")+" for your priority, at "+inr(res.ownBest.net)+" a year."+(res.ownGap>0?" The recommendation above saves "+inr(res.ownGap)+" a year more"+(res.ownGap>OWN_BANK_MARGIN?" — more than the ₹3,000 own-bank margin.":" — inside the ₹3,000 own-bank margin."):"")]);
-  if(res.safetyPick)others.push(["Safest pick",res.safetyPick,"Lowest interest at "+res.safetyPick.card.apr+"% a year, the card that costs you least if a month goes wrong."]);
-  if(res.zeroFeePick)others.push(["Best ₹0-fee card",res.zeroFeePick,"No annual fee, ever, and still "+inr(res.zeroFeePick.net)+" a year back on your spending."]);
-  if(res.upiPick)others.push(["Best for UPI",res.upiPick,"RuPay credit card that links to GPay / PhonePe, so scans and QR payments earn too."]);
-  if(res.bestOverall)others.push(["Highest raw saving",res.bestOverall,"Earns "+inr(res.bestOverall.net)+" a year, the most on paper, before our fairness rules ("+inr(res.bestOverall.card.fee)+" fee)."]);
+  var others=[], otherSeen={};
+  otherSeen[c.id]=true;
+  function pushOther(label,x,note){if(x&&!otherSeen[x.card.id]){otherSeen[x.card.id]=true;others.push([label,x,note]);}}
+  if(res.ownBest)pushOther("Best from your bank · for comparison",res.ownBest,"The best eligible card from "+(res.ownBank?res.ownBank.name.replace(/ \(.*\)/,""):"your bank")+" for your priority, at "+inr(res.ownBest.net)+" a year ("+feeChargedLabel(res.ownBest)+(res.ownBest.card.apr!=null?", "+res.ownBest.card.apr+"% APR":"")+(res.ownBest.interestCost?", interest "+inr(res.ownBest.interestCost)+" a year":"")+"). "+(profile.priority==="safety"||!profile.payFull?"The recommendation above is the lowest-interest choice at "+c.apr+"% APR.":fin.net>res.ownBest.net?"The recommendation above saves "+inr(fin.net-res.ownBest.net)+" a year more"+(fin.net-res.ownBest.net>OWN_BANK_MARGIN?" — more than the ₹3,000 own-bank margin.":" — inside the ₹3,000 own-bank margin."):fin.net<res.ownBest.net?"Your bank’s best saves "+inr(res.ownBest.net-fin.net)+" a year more in net value; the recommendation above is first only for the priority you picked.":"It saves the same a year as the recommendation above."));
+  pushOther("Safest pick",res.safetyPick,res.safetyPick?"Lowest interest at "+res.safetyPick.card.apr+"% a year, the card that costs you least if a month goes wrong.":"");
+  pushOther("Best true ₹0-fee card",res.zeroFeePick,res.zeroFeePick?"₹0 annual fee, lifetime free, and still "+inr(res.zeroFeePick.net)+" a year back on your spending.":"");
+  pushOther("Best for UPI",res.upiPick,"RuPay credit card that links to GPay / PhonePe, so scans and QR payments earn too.");
+  pushOther(!profile.payFull?"Highest rewards · not recommended while the bill isn’t paid in full":"Highest raw saving",res.bestOverall,res.bestOverall?"Earns "+inr(res.bestOverall.net)+" a year on paper ("+feeChargedLabel(res.bestOverall)+(res.bestOverall.interestCost?", interest "+inr(res.bestOverall.interestCost)+" a year at "+res.bestOverall.card.apr+"% APR":"")+")."+(!profile.payFull?" Not recommended while the bill isn’t paid in full — safety comes before savings.":""):"");
   var otherCards=others.map(function(o){
     return '<a class="panel mini" style="display:block" href="#/card/'+o[1].card.id+'"><span class="eyebrow muted">'+o[0]+'</span>'
       +'<h3 style="margin-top:10px">'+esc(shortName(o[1].card))+'</h3><div class="big tnum">'+inr(o[1].net)+'<span style="font-size:13px;color:var(--muted)"> / year</span></div>'
@@ -2174,15 +2295,11 @@ function renderResult(){
     if(otherBankCards.length){
       var otherBankRows=otherBankCards.map(function(x){
         var xb=bankOf(x.card.bank), diff=x.net-fin.net;
-        return '<a class="panel mini" style="display:block" href="#/card/'+x.card.id+'"><span class="eyebrow muted">Other option · not the main recommendation</span>'
+        return '<a class="panel mini" style="display:block" href="#/card/'+x.card.id+'"><span class="eyebrow muted">'+(!profile.payFull?'Other option · not recommended while the bill isn’t paid in full':'Other option · not the main recommendation')+'</span>'
           +'<h3 style="margin-top:10px">'+esc(shortName(x.card))+'</h3>'
-          +'<div class="muted" style="font-size:12.5px;margin-top:3px">'+esc(xb?xb.name.replace(/ \(.*\)/,""):"")+' · '+(x.card.fee===0?"₹0 annual fee":inr(x.card.fee)+" annual fee")+' · '+esc(networkLabel(x.card))+'</div>'
+          +'<div class="muted" style="font-size:12.5px;margin-top:3px">'+esc(xb?xb.name.replace(/ \(.*\)/,""):"")+' · '+esc(feeChargedLabel(x))+' · '+esc(networkLabel(x.card))+'</div>'
           +'<div class="big tnum">'+inr(x.net)+'<span style="font-size:13px;color:var(--muted)"> / year</span></div>'
-          +'<p>'+(diff>0
-            ? 'Would save <b>'+inr(diff)+' a year more</b> than the recommendation above.'
-            : diff<0
-              ? 'Saves '+inr(-diff)+' a year less than the recommendation above.'
-              : 'Saves the same as the recommendation above.')+'</p></a>';
+          +'<p>'+esc(netDiffCopy(diff))+(x.card.apr!=null?' Interest rate '+x.card.apr+'% APR'+(x.interestCost?', about '+inr(x.interestCost)+' a year on this spending.':'.'):'')+'</p></a>';
       }).join("");
       otherBankOptions='<div style="margin-top:56px"><span class="eyebrow brand">Other-bank options</span>'
         +'<h2 class="heading" style="font-size:clamp(26px,3vw,36px);margin-top:10px">Shown for comparison — not the main recommendation.</h2>'
@@ -2200,26 +2317,28 @@ function renderResult(){
     else if(profile.bankId&&x.card.bank===profile.bankId)tags+=' <span class="badge">Your bank</span>';
     if(profile.presentId===x.card.id)tags+=' <span class="badge">Your present card</span>';
     return '<tr><td><a href="#/card/'+x.card.id+'" style="font-weight:600">'+esc(shortName(x.card))+'</a>'+tags
-      +'<div class="muted" style="font-size:12px;margin-top:2px">'+esc(networkLabel(x.card))+(isUpi(x.card)?" · UPI":"")+(x.card.lounge?" · Lounge":"")+'</div></td>'
-      +'<td class="num-r">'+inr(x.rewardsYear)+'</td><td class="num-r">'+inr(x.effFee)+'</td>'
+      +'<div class="muted" style="font-size:12px;margin-top:2px">'+esc(networkLabel(x.card))+(isUpi(x.card)?" · UPI":"")+(x.card.lounge?" · Lounge":"")+(x.card.apr!=null?' · '+x.card.apr+'% APR':'')+(x.interestCost?' · interest '+inr(x.interestCost)+'/yr':'')+'</div></td>'
+      +'<td class="num-r">'+inr(x.rewardsYear)+'</td><td class="num-r">'+esc(feeChargedShort(x))+'</td>'
       +'<td class="num-r" style="font-weight:600;color:var(--brand)">'+inr(x.net)+'</td></tr>';
   }).join("");
   var safetyBlock="";
   if(!profile.payFull){
+    var rw2=res.bestOverall;
     safetyBlock='<div class="alert danger" style="margin-top:28px;padding:22px 24px"><b>Safety first, read this before your card.</b>'
-      +bullets(["You may not pay the full bill.","Typical interest for your spending: about <b>"+inr(res.typicalInterest)+" a year</b>. It is included in every number below.","That is more than most cards return in rewards.","<b>Minimum-due trap:</b> paying only the minimum due keeps interest running on the rest of the bill.","<b>50-day rule:</b> pay the full bill by the due date and interest is ₹0.",(res.safetyPick?"Safest pick: <b>"+esc(shortName(res.safetyPick.card))+"</b> at "+res.safetyPick.card.apr+"% interest a year — shown below as the safest option.":""),"If money is tight most months, waiting is a reasonable choice."].filter(Boolean),"small")+'</div>';
+      +bullets(["You may not pay the full bill, so the safest card leads this result — hero and Apply button included.","Interest is worked out separately for each card from its own rate: the safest pick, <b>"+esc(shortName(fin.card))+"</b> at "+fin.card.apr+"% APR, would charge about <b>"+inr(fin.interestCost)+" a year</b> on this spending"+(rw2&&rw2.card.id!==fin.card.id?"; the highest-rewards card, <b>"+esc(shortName(rw2.card))+"</b> at "+rw2.card.apr+"% APR, would charge about <b>"+inr(rw2.interestCost)+" a year</b> and is shown below only for comparison — <b>not recommended while the bill isn’t paid in full</b>":"")+".","That interest is more than most cards return in rewards.","<b>Minimum-due trap:</b> paying only the minimum due keeps interest running on the rest of the bill.","<b>50-day rule:</b> pay the full bill by the due date and interest is ₹0.","<b>Waiting is also smart:</b> if money is tight most months, waiting until you can pay the full bill is a reasonable choice."],"small")+'</div>';
   }
   var extraVs="";
   if(res.present&&res.present.net!=null&&res.present.card.id!==c.id){
-    extraVs='<div class="panel mini" style="margin-top:20px"><span class="eyebrow muted">Extra savings vs your current card</span>'
-      +'<div class="big tnum">'+inr(fin.net-res.present.net)+' <span style="font-size:13px;color:var(--muted)">a year</span></div>'
-      +'<p>That’s '+inr(fin.net)+' a year with this card against '+inr(res.present.net)+' with your '+esc(shortName(res.present.card))+'.</p></div>';
+    var evd=fin.net-res.present.net;
+    extraVs='<div class="panel mini" style="margin-top:20px"><span class="eyebrow muted">'+(evd>=0?'Extra savings vs your current card':'Net value vs your current card')+'</span>'
+      +'<div class="big tnum">'+(evd>=0?inr(evd):inr(-evd)+' less')+' <span style="font-size:13px;color:var(--muted)">a year</span></div>'
+      +'<p>That’s '+inr(fin.net)+' a year with this card against '+inr(res.present.net)+' with your '+esc(shortName(res.present.card))+'.'+(evd<0?' This card is first only for the priority you picked'+(!profile.payFull?' — safety before savings':'')+'.':'')+'</p></div>';
   }
   return '<section class="page"><div class="wrap">'
     +'<div class="result-head"><div><span class="eyebrow brand">Your result</span>'
     +'<h1>'+esc(v.rec)+'</h1>'
     +'<p class="lead">You chose: <b>'+esc(bankChoiceLabel(profile))+'</b> · based on '+inr(totalSpend(profile))+'/month spend · calculated with our published method. <a class="textlink" style="font-size:15px" href="#/methodology">How we score</a></p>'
-    +'<div class="mobile-simple">'+bullets(["<b>"+esc(shortName(fin.card))+"</b> is the pick for you.","You save about <b>"+inr(fin.net)+" a year</b>, after the fee.","<b>50-day rule:</b> pay the full bill on time and interest stays ₹0."])+'</div></div>'
+    +'<div class="mobile-simple">'+bullets(["<b>"+esc(shortName(fin.card))+"</b> is the pick for you"+(!profile.payFull?" — safest first, because the bill may not be paid in full":"")+".","You save about <b>"+inr(fin.net)+" a year</b>, after fee"+(fin.interestCost?" and interest":"")+".",!profile.payFull?"<b>Waiting is also smart</b> until you can pay the full bill.":"<b>50-day rule:</b> pay the full bill on time and interest stays ₹0."])+'</div></div>'
     +'<div class="result-actions"><a class="btn btn-outline" href="#/find">Edit answers</a>'
     +'<button type="button" class="btn btn-outline" id="copy-link">'+(linkCopied?"✓ Result copied":"Copy result")+'</button>'
     +'<a class="btn btn-outline" id="wa-share" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent("My credit card result: "+shortName(c)+", "+inr(fin.net)+" a year for my spending.")+'">Share on WhatsApp</a>'
@@ -2237,8 +2356,8 @@ function renderResult(){
     +(res.modeLine?'<p style="font-size:14.5px;line-height:1.65;margin:12px 0 0;color:var(--brand);font-weight:500">'+esc(res.modeLine)+'</p>':"")
     +'<div style="margin-top:24px"><span class="eyebrow muted">You save per year</span>'
     +'<div class="netamt tnum">'+inr(fin.net)+'</div>'
-    +'<div class="muted" style="font-size:13.5px">rewards '+inr(fin.rewardsYear)+' · fee '+inr(fin.effFee)+' · interest '+inr(fin.interestCost)+'</div></div>'
-    +'<div class="mobile-simple">'+bullets(["Fee: <b>"+(c.feeUnverified?"not verified":(c.fee===0?((c.extra&&c.extra.joiningFee>0)?"₹0 a year, plus joining fee":"free for life"):inr(c.fee)+" a year"))+"</b>.","Best reward: <b>"+pct(Math.max.apply(null,c.rates))+"</b>.",isUpi(c)?"Links to UPI — scan and pay from this card.":"Pay the full bill on time: interest stays ₹0."])+'</div>'
+    +'<div class="muted" style="font-size:13.5px">rewards '+inr(fin.rewardsYear)+' · '+esc(feeChargedLabel(fin))+' · interest '+inr(fin.interestCost)+(c.apr!=null&&fin.interestCost?' ('+c.apr+'% APR)':'')+'</div></div>'
+    +'<div class="mobile-simple">'+bullets(["Annual fee: <b>"+esc(feeChargedLabel(fin))+"</b>.","Best reward: <b>"+pct(Math.max.apply(null,c.rates))+"</b>.",!profile.payFull?"Safest first — waiting until you can pay in full is also smart.":isUpi(c)?"Links to UPI — scan and pay from this card.":"Pay the full bill on time: interest stays ₹0."])+'</div>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:26px">'
     +'<a class="btn btn-brand" href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Apply on '+(b?esc(b.name.replace(/ \(.*\)/,"")):"the bank")+'’s official site ↗</a>'
     +'<a class="btn btn-outline" href="#/card/'+c.id+'">Full card details</a>'
@@ -2256,11 +2375,11 @@ function renderResult(){
     +'<div class="grid2" style="margin-top:20px;align-items:start">'
     +'<div class="panel"><span class="eyebrow muted">Rewards minus annual fee minus interest.</span>'
     +bar("Rewards earned",fin.rewardsYear,"",inr(fin.rewardsYear))
-    +bar("Annual fee",fin.effFee,"fee",inr(fin.effFee))
+    +bar("Annual fee charged for you",fin.effFee,"fee",feeChargedShort(fin))
     +bar("Interest",fin.interestCost,"int",inr(fin.interestCost))
     +'<div class="total-row"><span style="font-weight:600">Net for you</span><span class="tnum" style="font-size:20px;font-weight:600;color:var(--brand)">'+inr(fin.net)+' / year</span></div>'
     +waiverNote+'</div>'
-    +'<div class="panel"><span class="eyebrow muted">'+(res.bankChoice==="present"?"Other cards from your bank":"Other good cards")+'</span><div style="margin-top:8px">'+(runners||'<p class="muted" style="font-size:14px;line-height:1.6;margin:8px 0 0">No other scored card from your bank is eligible for these answers. Other-bank options are at the bottom of this result.</p>')+'</div>'
+    +'<div class="panel"><span class="eyebrow muted">'+(!profile.payFull?"Other cards · not recommended while the bill isn’t paid in full":res.bankChoice==="present"?"Other cards from your bank":"Other good cards")+'</span><div style="margin-top:8px">'+(runners||'<p class="muted" style="font-size:14px;line-height:1.6;margin:8px 0 0">No other scored card from your bank is eligible for these answers. Other-bank options are at the bottom of this result.</p>')+'</div>'
     +'<a class="btn btn-outline" style="margin-top:16px" href="'+compareHref+'">Compare these side by side</a></div></div>'
     +'<div class="panel" style="margin-top:20px"><span class="eyebrow muted">What we assumed</span>'+expand("See what we assumed",'<div style="margin-top:8px">'+assumed+'</div>')+'</div>'
     +'<div style="margin-top:56px"><span class="eyebrow brand">'+(res.bankChoice==="present"?"Other options · not the main recommendation":"Other answers worth knowing")+'</span>'
@@ -2270,7 +2389,7 @@ function renderResult(){
     +otherBankOptions
     +'<div style="margin-top:56px"><span class="eyebrow brand">Full ranking</span>'
     +'<h2 class="heading" style="font-size:clamp(26px,3vw,36px);margin-top:10px">Every eligible card, scored for you.</h2>'
-    +expand("See full ranking",'<div class="panel rank-panel'+(rankingExpanded?" rank-all":"")+'" style="margin-top:26px;padding:10px 18px"><div style="overflow-x:auto"><table class="plain"><thead><tr><th>Card</th><th class="num-r">Rewards</th><th class="num-r">Fee</th><th class="num-r">Net / year</th></tr></thead><tbody>'+rankRows+'</tbody></table></div></div>'
+    +expand("See full ranking",'<div class="panel rank-panel'+(rankingExpanded?" rank-all":"")+'" style="margin-top:26px;padding:10px 18px"><div style="overflow-x:auto"><table class="plain"><thead><tr><th>Card</th><th class="num-r">Rewards</th><th class="num-r">Fee charged for you</th><th class="num-r">Net / year</th></tr></thead><tbody>'+rankRows+'</tbody></table></div></div>'
     +'<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;margin-top:18px">'
     +'<p class="muted" style="font-size:13px;margin:0;max-width:640px">Cards above your income band are filtered out. Cards with an unverified interest rate are left out while the bill may not be paid in full, and eligibility marked “not verified” must be confirmed with the bank.</p>'
     +(res.scored.length>8?'<button type="button" class="btn btn-outline rank-toggle-btn" id="rank-toggle">'+(rankingExpanded?"Show top 8":"Show all "+res.scored.length)+' <span>⌄</span></button>':"")
@@ -2300,7 +2419,7 @@ function wireResult(){
   if(cp)cp.addEventListener("click",function(){
     var res=analyse(profile), fin=res.final;
     if(!fin)return;
-    var text="My CardCompare result: "+fin.card.name+" — "+inr(fin.net)+" a year for "+inr(totalSpend(profile))+"/month spending (rewards "+inr(fin.rewardsYear)+" − fee "+inr(fin.effFee)+" − interest "+inr(fin.interestCost)+").";
+    var text="My CardCompare result: "+fin.card.name+" — "+inr(fin.net)+" a year for "+inr(totalSpend(profile))+"/month spending (rewards "+inr(fin.rewardsYear)+" − "+feeChargedLabel(fin)+" − interest "+inr(fin.interestCost)+").";
     function done(ok){
       linkCopied=ok;
       cp.textContent=ok?"✓ Result copied":"Copy failed — select the result text";
@@ -2705,7 +2824,7 @@ function renderCardDetail(id){
     +'<div><span class="eyebrow brand">'+esc(b?b.name:"")+' · '+esc(c.category)+'</span>'
     +'<h1 style="margin-top:10px">'+esc(c.name)+'</h1>'
     +'<dl class="fact-grid">'
-    +'<div class="fact"><dt>Annual fee</dt><dd>'+(c.feeUnverified?"Not verified":(c.fee===0?"₹0/yr":inr(c.fee)+"/yr"))+'</dd></div>'
+    +'<div class="fact"><dt>Annual fee</dt><dd>'+esc(listFeeLabel(c))+'</dd></div>'
     +'<div class="fact"><dt>Best reward</dt><dd>'+pct(Math.max.apply(null,c.rates))+'</dd></div>'
     +'<div class="fact"><dt>Interest</dt><dd>'+aprLabel(c)+'</dd></div>'
     +'<div class="fact"><dt>Network</dt><dd>'+esc(networkLabel(c))+'</dd></div></dl>'
@@ -2722,7 +2841,7 @@ function renderCardDetail(id){
     +'<div class="kv" style="grid-template-columns:repeat(4,1fr)">'
     +'<div><dt>You save per year</dt><dd style="color:var(--brand);font-size:22px">'+(isScoredCard(c)?(hasSpend()?(s.net==null?'Interest not verified':inr(s.net)):'—'):'Not ranked')+'</dd><div class="muted" style="font-size:11.5px;margin-top:3px">'+(isScoredCard(c)?(hasSpend()?(s.net==null?'left out of ranking until APR is verified':'rewards − fee − interest'):'drag the sliders in Find my card'):'see the note above')+'</div></div>'
     +'<div><dt>Rewards</dt><dd>'+inr(s.rewardsYear)+'</dd></div>'
-    +'<div><dt>Fee</dt><dd>'+inr(s.effFee)+(s.effFee===0&&c.fee>0?' <span class="muted" style="font-size:12px">(waived)</span>':"")+'</dd></div>'
+    +'<div><dt>Fee charged for you</dt><dd>'+esc(feeChargedLabel(s))+'</dd></div>'
     +'<div><dt>Interest</dt><dd>'+(s.interestCost==null?'Not verified':inr(s.interestCost))+'</dd></div></div>'
     +incomeNote+'</div>'
     +'<div class="grid2" style="margin-top:20px;align-items:start">'
@@ -2772,13 +2891,27 @@ function compareSuggestions(){
     if(label&&labels[x.card.id].indexOf(label)<0)labels[x.card.id].push(label);
     if(!picks.some(function(y){return y.card.id===x.card.id;}))picks.push(x);
   }
-  add(res.ownBest,res.bankChoice==="present"?"Best from your present bank":"Best from your bank · for comparison");
-  if(bankChoiceOf(profile))add(res.final,res.bankChoice==="present"?"Recommended · in my present bank":(res.verdict==="SHIFT"&&res.ownBest?"Recommended overall · saves "+inr(res.ownGap)+"/yr more than your bank":"Recommended · explore other banks"));
-  add(res.bestOverall,"Highest raw saving");
-  if(profile.priority==="zerofee"||!profile.payFull)add(res.zeroFeePick,"Best ₹0-fee card");
+  if(!profile.payFull&&res.final){
+    add(res.final,"Safest pick · main recommendation");
+    add(res.bestOverall,"Highest rewards · not recommended while the bill isn’t paid in full");
+    add(res.ownBest,"Best from your bank · for comparison");
+  }else if(res.zeroFeePresentUnavailable){
+    add(res.ownBest,"Closest in your bank · not a zero-fee card");
+    add(res.zeroFeePick,"Best true ₹0-fee card · other bank");
+  }else{
+    add(res.ownBest,res.bankChoice==="present"?"Best from your present bank":"Best from your bank · for comparison");
+    if(bankChoiceOf(profile))add(res.final,res.bankChoice==="present"?"Recommended · in my present bank"
+      :profile.priority==="safety"&&res.final?"Recommended overall · lowest interest ("+res.final.card.apr+"% APR)"
+      :profile.priority==="zerofee"?"Recommended overall · true ₹0 annual fee"
+      :(res.verdict==="SHIFT"&&res.ownBest&&res.ownGap>0?"Recommended overall · saves "+inr(res.ownGap)+"/yr more than your bank"
+      :res.verdict==="SHIFT"&&res.ownBest&&res.ownGap<0?"Recommended overall · your bank saves "+inr(-res.ownGap)+"/yr more in net value"
+      :"Recommended · explore other banks"));
+    add(res.bestOverall,"Highest raw saving");
+  }
+  if(profile.priority==="zerofee"||!profile.payFull)add(res.zeroFeePick,"Best true ₹0-fee card");
   if(profile.priority==="safety"||!profile.payFull)add(res.safetyPick,"Safest · lowest interest");
   add(res.upiPick,"Best for UPI");
-  add(res.zeroFeePick,"Best ₹0-fee card");
+  add(res.zeroFeePick,"Best true ₹0-fee card");
   add(res.safetyPick,"Safest · lowest interest");
   res.scored.forEach(function(x){if(picks.length<4)add(x,"Strong for your spends");});
   return {res:res,picks:picks.slice(0,4),labels:labels};
@@ -2824,8 +2957,8 @@ function renderCompare(params){
       +'<h3><a href="#/card/'+c.id+'">'+esc(c.name)+'</a></h3>'
       +'<div class="cat">'+esc(b?b.name:"")+' · '+esc(c.category)+' · '+esc(networkLabel(c))+(isUpi(c)?" · UPI ready":"")+(c.lounge?" · Lounge":"")+'</div>'
       +'<div class="foryou"><span>Net saving for you</span><b>'+inr(x.net)+' / year</b></div>'
-      +'<p class="muted" style="font-size:13px;line-height:1.6;margin:12px 0 0">Rewards '+inr(x.rewardsYear)+' − fee '+inr(x.effFee)+' − interest '+inr(x.interestCost)+' = <b style="color:var(--ink)">'+inr(x.net)+'/year</b>. '
-      +'Top rate '+pct(Math.max.apply(null,c.rates))+' · annual fee '+(c.fee===0?"₹0":inr(c.fee))+' · interest '+aprLabel(c)+'.</p>'
+      +'<p class="muted" style="font-size:13px;line-height:1.6;margin:12px 0 0">Rewards '+inr(x.rewardsYear)+' − '+esc(feeChargedLabel(x))+' − interest '+inr(x.interestCost)+' = <b style="color:var(--ink)">'+inr(x.net)+'/year</b>. '
+      +'Top rate '+pct(Math.max.apply(null,c.rates))+' · interest '+aprLabel(c)+'.</p>'
       +'<p class="muted" style="font-size:13px;line-height:1.6;margin:8px 0 0">'+esc(eligibility)+'.</p>'+caution
       +'<div class="actions"><a class="btn btn-outline" href="#/card/'+c.id+'">Why this card →</a>'
       +'<button type="button" class="cmpbtn'+(inCompare(c.id)?" on":"")+'" data-cmp="'+c.id+'">'+(inCompare(c.id)?"✓ Added":"+ Compare")+'</button></div></article>';
@@ -2871,11 +3004,11 @@ function renderCompare(params){
         +(x.scored
           ? (hasSpend()
               ? (x.score.net==null
-                  ? '<div class="foryou"><span>Net saving</span><b>Interest not verified</b></div><p class="muted" style="font-size:13px;line-height:1.6;margin:12px 0 0">Left out of the ranking while the bill may not be paid in full. Annual fee '+(c.fee===0?"₹0":inr(c.fee))+'.</p>'
+                  ? '<div class="foryou"><span>Net saving</span><b>Interest not verified</b></div><p class="muted" style="font-size:13px;line-height:1.6;margin:12px 0 0">Left out of the ranking while the bill may not be paid in full. '+esc(listFeeLabel(c))+'.</p>'
                   : '<div class="foryou"><span>Net saving for you</span><b>'+inr(x.score.net)+' / year</b></div>'
-                    +'<p class="muted" style="font-size:13px;line-height:1.6;margin:12px 0 0">Rewards '+inr(x.score.rewardsYear)+' − fee '+inr(x.score.effFee)+' − interest '+inr(x.score.interestCost)+'. Annual fee '+(c.fee===0?"₹0":inr(c.fee))+' · interest '+aprLabel(c)+'.</p>')
+                    +'<p class="muted" style="font-size:13px;line-height:1.6;margin:12px 0 0">Rewards '+inr(x.score.rewardsYear)+' − '+esc(feeChargedLabel(x.score))+' − interest '+inr(x.score.interestCost)+' · interest rate '+aprLabel(c)+'.</p>')
               : '<div class="foryou"><span>Your spending</span><b><a href="#/find" style="color:var(--brand)">Starts at ₹0 — set yours →</a></b></div>'
-                +'<p class="muted" style="font-size:13px;line-height:1.6;margin:12px 0 0">Annual fee '+(c.fee===0?"₹0":inr(c.fee))+' · interest '+aprLabel(c)+' · top rate '+pct(Math.max.apply(null,c.rates))+'.</p>')
+                +'<p class="muted" style="font-size:13px;line-height:1.6;margin:12px 0 0">'+esc(listFeeLabel(c))+' · interest '+aprLabel(c)+' · top rate '+pct(Math.max.apply(null,c.rates))+'.</p>')
           : '<p class="warn" style="color:var(--muted)">'+esc(notScoredReason(c))+'</p>')
         +'<div class="actions"><a class="btn btn-outline" href="#/card/'+c.id+'">See fees &amp; rewards →</a>'
         +'<button type="button" class="cmpbtn'+(inCompare(c.id)?" on":"")+'" data-cmp="'+c.id+'">'+(inCompare(c.id)?"✓ Added":"+ Compare")+'</button></div></article>';
@@ -2943,7 +3076,7 @@ function renderCompare(params){
         +'<div><dt>Net saving for you</dt><dd style="color:var(--brand)">'+(hasSpend()?(s.net==null?'Interest not verified':inr(s.net)+' / year'):'Set spending first')+'</dd></div>'
         +'<div><dt>'+rewardLabel+'</dt><dd>'+(hasSpend()?inr(s.rewardsYear)+' / year':'—')+'</dd></div>'
         +'<div><dt>Annual fee</dt><dd>'+(c.feeUnverified?"Not verified":c.fee===0?((c.extra&&c.extra.joiningFee>0)?"₹0 a year + joining fee":"₹0 lifetime free"):inr(c.fee))+'</dd></div>'
-        +'<div><dt>Fee charged to you</dt><dd>'+(hasSpend()?inr(s.effFee):'—')+'</dd></div>'
+        +'<div><dt>Fee charged to you</dt><dd>'+(hasSpend()?esc(feeChargedLabel(s)):'—')+'</dd></div>'
         +'<div><dt>Interest cost</dt><dd>'+(hasSpend()?(s.interestCost==null?'Not verified':inr(s.interestCost)):'—')+'</dd></div>'
         +'<div><dt>Top reward rate</dt><dd>'+pct(Math.max.apply(null,c.rates))+'</dd></div>'
         +'<div><dt>Reward type</dt><dd>'+({cashback:"Cashback",points:"Points",miles:"Miles"})[c.rtype]+'</dd></div>'
@@ -2981,11 +3114,11 @@ function renderCompare(params){
     var rows="";
     rows+=row("Net saving for you",scored.map(function(s){return hasSpend()?(s.net==null?"Interest not verified":'<b class="tnum">'+inr(s.net)+' / year</b>'):"Set spending first";}),hasSpend()?bestOf(scored.map(function(s){return s.net;}),"max"):-1);
     rows+=row("Cashback / reward value",scored.map(function(s){return hasSpend()?inr(s.rewardsYear)+" / year":"—";}),hasSpend()?bestOf(scored.map(function(s){return s.rewardsYear;}),"max"):-1);
-    rows+=row("Fee charged to you",scored.map(function(s){return hasSpend()?inr(s.effFee):"—";}),hasSpend()?bestOf(scored.map(function(s){return s.effFee;}),"min"):-1);
+    rows+=row("Fee charged to you",scored.map(function(s){return hasSpend()?esc(feeChargedLabel(s)):"—";}),hasSpend()?bestOf(scored.map(function(s){return s.effFee;}),"min"):-1);
     rows+=row("Interest cost for you",scored.map(function(s){return hasSpend()?(s.interestCost==null?"Not verified":inr(s.interestCost)):"—";}),hasSpend()?bestOf(scored.map(function(s){return s.interestCost;}),"min"):-1);
     rows+=row("Annual fee",cards.map(function(c){return c.feeUnverified?"Not verified":(c.fee===0?((c.extra&&c.extra.joiningFee>0)?"₹0 a year + joining fee":"₹0, lifetime free"):inr(c.fee));}),bestOf(cards.map(function(c){return c.feeUnverified?null:c.fee;}),"min"));
     rows+=row("Joining fee",cards.map(function(c){return c.extra&&c.extra.joiningFee!=null?inr(c.extra.joiningFee):"Not verified";}),bestOf(cards.map(function(c){return c.extra&&c.extra.joiningFee!=null?c.extra.joiningFee:null;}),"min"));
-    rows+=row("Fee free if you spend",cards.map(function(c){return c.waiver>0?(c.waiverExclusive?"More than ":"On ")+inr(c.waiver)+" a year":"—";}),-1);
+    rows+=row("Fee waived if you spend",cards.map(function(c){return c.waiver>0?(c.waiverExclusive?"More than ":"On ")+inr(c.waiver)+" a year":"—";}),-1);
     rows+=row("Interest rate",cards.map(function(c){return c.apr==null?"Not verified":c.apr+"% a year";}),bestOf(cards.map(function(c){return c.apr;}),"min"));
     rows+=row("Foreign spend fee",cards.map(function(c){
       var f=c.extra?c.extra.forex:null;
@@ -3521,7 +3654,7 @@ function wireGuide(){
 /* ---------- Methodology ---------- */
 var RULES_FULL=[
  ["Your priority decides the ranking","First, where you want your card: in your present bank, or explore other banks. Then your priority — most rewards, zero fee, or lowest interest — decides which card wins inside that choice."],
- ["Safety before savings","If you may not pay in full, we warn you first, include interest in the maths, explain the minimum-due trap, and show the safest card. Rewards never justify debt."],
+ ["Safety before savings","If you may not pay in full, we warn you first, the safest card becomes the main recommendation (hero and Apply button), interest is worked out separately for each card from its own rate, and the highest-rewards card is shown below only for comparison. Waiting is also smart. Rewards never justify debt."],
  ["No CIBIL, no jargon","We never ask for your score, name, phone or email. Plain words only."],
  ["One published formula","Rewards minus annual fee minus interest. The same calculation for every scored card."],
  ["Close enough? The cheaper card wins","Within ₹1,000 a year, we hand you the card with the lower annual fee."],
@@ -3551,14 +3684,14 @@ function renderMethodology(anchor){
       +'<div style="overflow-x:auto;margin-top:12px"><table class="plain"><thead><tr><th>Category</th><th class="num-r">Spend / mo</th><th class="num-r">Rate</th><th class="num-r">Back / mo</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
       +'<div class="side-rows">'
       +'<div class="r"><span>Rewards for the year (after the monthly cap)</span><span class="tnum">'+inr(fin.rewardsYear)+'</span></div>'
-      +'<div class="r"><span>Annual fee'+(fin.effFee===0&&c.fee>0?' (waived, '+(useOwn?"you spend ":"example spends ")+inr(totalSpend(mp)*12)+' a year)':"")+'</span><span class="tnum">−'+inr(fin.effFee)+'</span></div>'
+      +'<div class="r"><span>Annual fee</span><span class="tnum" style="text-align:right">'+esc(feeChargedLabel(fin))+'</span></div>'
       +'<div class="r"><span>Interest ('+(mp.payFull?"paid in full":"~half the bill carried at "+c.apr+"%")+')</span><span class="tnum">−'+inr(fin.interestCost)+'</span></div>'
       +'<div class="r" style="border-bottom:0"><span style="font-weight:600">'+(useOwn?"Net value for you":"Net value in this example")+'</span><span class="tnum" style="font-weight:600;color:var(--brand);font-size:17px">'+inr(fin.net)+' a year</span></div></div></div>';
   }
   var chosen=[
     ["Where do you want your card?","Before any recommendation we ask your present bank, then your choice. Present bank: only that bank’s best eligible scored card can be the main recommendation. Explore other banks: the best overall for your priority can win, with your bank’s best and the gap shown. Neither is assumed, and the result is gated until you choose."],
     ["Eligibility first","Cards whose verified minimum income is above your band are removed, unless they are FD-backed. Where eligibility is not verified, the card stays in with a clear caution to confirm with the bank."],
-    ["Your priority decides the pool","Inside your bank choice: max savings → highest net after fee and interest. Zero fee → ₹0 cards (if your present bank has none scored, we say so plainly instead of pretending). Lowest interest → the lowest APR, then lower fee, then net value."],
+    ["Your priority decides the pool","Inside your bank choice: max savings → highest net after fee and interest. Zero fee → cards with a ₹0 list fee only; a waived fee is labelled with its list fee and waiver spend, never as zero fee, and if your present bank has no scored ₹0-fee card we say so as the main message instead of heroing a fee card. Lowest interest → the lowest APR, then lower fee, then net value, with the APR gap shown honestly even when another card saves more in rewards. If the bill may not be paid in full, safety overrides every priority."],
     ["Beginners are protected","If your purpose is a first card or building credit history, super-premium cards are taken out of the running."],
     ["Network tie-break","Travel and first-card answers prefer Visa/Mastercard (abroad) or RuPay (UPI), but only when the rival is within ₹1,000 a year."],
     ["The fairness rule","If a cheaper card is within ₹1,000 a year of the top earner, the cheaper card wins. A smaller fee is a smaller commitment."],
