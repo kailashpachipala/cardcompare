@@ -277,6 +277,12 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--brand);height:2
 .opt .sub{display:block;font-size:12px;color:var(--muted);margin-top:4px;font-weight:400;line-height:1.5}
 .opt.on .sub{color:rgba(247,245,240,.7)}
 .opt3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.bank-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.bank-choice{min-height:104px;padding:20px;border-radius:18px;font-size:17px;line-height:1.35}
+.bank-choice .sub{font-size:13.5px;margin-top:7px}
+.bank-choice .choice-mark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-size:14px;margin-bottom:12px}
+.bank-choice.on .choice-mark{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+@media(max-width:560px){.bank-choice-grid{grid-template-columns:1fr}.bank-choice{min-height:92px;padding:18px}}
 @media(max-width:820px){.opt3{grid-template-columns:1fr}}
 .alert{border-radius:16px;padding:16px 18px;font-size:14px;line-height:1.65;margin-top:16px}
 .alert.danger{background:var(--danger-soft);color:var(--danger)}
@@ -846,22 +852,34 @@ var BATCH_CHECKED = "17 December 2026";
    and nothing is saved between visits. Only amounts the user drags or types
    are ever calculated. EXAMPLE_PROFILE is a labelled sample for the home
    page and methodology worked example only — never the user's spending. */
-var DEFAULT_PROFILE = {spends:[0,0,0,0,0], bankId:null, presentId:"none", income:"mid", payFull:true, priority:"rewards", purpose:"everyday"};
-var EXAMPLE_PROFILE = {spends:[8000,4000,3000,3000,7000], bankId:null, presentId:"none", income:"mid", payFull:true, priority:"rewards", purpose:"everyday"};
+var DEFAULT_PROFILE = {spends:[0,0,0,0,0], bankId:null, bankChoice:null, presentId:"none", income:"mid", payFull:true, priority:"rewards", purpose:"everyday"};
+var EXAMPLE_PROFILE = {spends:[8000,4000,3000,3000,7000], bankId:null, bankChoice:"explore", presentId:"none", income:"mid", payFull:true, priority:"rewards", purpose:"everyday"};
 var profile = JSON.parse(JSON.stringify(DEFAULT_PROFILE));
 var profileAnswered=false;
 function hasSpend(){return totalSpend(profile)>0;}
 function resetSpending(){profile.spends=[0,0,0,0,0];}
 var INCOME_VALUE = {low:250000, mid:600000, high:1500000};
 var INCOME_LABEL = {low:"Below ₹3 lakh", mid:"₹3 lakh to ₹12 lakh", high:"Above ₹12 lakh"};
-/* Rule 1 margin: recommend another bank only when it saves MORE than
-   ₹3,000/year over the best card from the customer's own bank. At ₹3,000
-   or less the recommendation stays with their own bank, and other-bank
-   cards are shown at the bottom of the result as other options with the
-   extra amount. The separate ₹1,000 close-enough rules (cheaper card
-   wins, network tie-break, keep your current card) are unchanged. */
+/* Bank-choice priority: the customer chooses "present" (only their own
+   bank can be the main recommendation) or "explore" (best overall can win,
+   with the own-bank gap shown). Neither is assumed for a listed bank.
+   No account / bank not in the scored list uses the explore path plainly.
+   The ₹3,000 own-bank margin still governs the default comparison and the
+   explanation of how close the own bank is; it never overrides an explicit
+   present-bank choice, and explore mode is the customer's explicit consent
+   to consider other banks. The separate ₹1,000 close-enough rules (cheaper
+   card wins, network tie-break, keep your current card) are unchanged. */
 var OWN_BANK_MARGIN=3000;
 var CLOSE_ENOUGH=1000;
+function bankChoiceOf(p){
+  if(!p)return null;
+  if(p.bankId==="other"||p.bankId==="none")return "explore";
+  return (p.bankChoice==="present"||p.bankChoice==="explore")?p.bankChoice:null;
+}
+function bankChoiceLabel(p){
+  var c=bankChoiceOf(p);
+  return c==="present"?"In my present bank":(c==="explore"?"Explore other banks":"Not chosen yet");
+}
 var PRESETS = [
  {id:"amazon",name:"Amazon shopper",emoji:"🛒",desc:"Everything from Amazon",spends:[10000,2000,2000,1000,5000],purpose:"shopping"},
  {id:"fashion",name:"Flipkart / Myntra",emoji:"👗",desc:"Sales & fashion first",spends:[9000,3000,2000,3000,4000],purpose:"shopping"},
@@ -965,12 +983,14 @@ function pickBest(list,p){
   if(p.priority==="zerofee"){
     var z=r.filter(function(x){return x.card.fee===0&&!x.card.feeUnverified;});
     if(z.length){z.sort(function(a,b){return b.net-a.net;});return z[0];}
-    r.sort(function(a,b){return b.net-a.net;});return r[0];
+    /* No ₹0 card in this pool (e.g. present bank): closest to the priority
+       is the lowest fee, and the UI says plainly it does not meet zero fee. */
+    r.sort(function(a,b){return a.card.fee!==b.card.fee?a.card.fee-b.card.fee:b.net-a.net;});return r[0];
   }
   if(p.priority==="safety"){
     var s=r.filter(function(x){return !x.card.feeUnverified&&x.card.apr!=null;});
     if(s.length)r=s;
-    r.sort(function(a,b){return a.card.apr!==b.card.apr?a.card.apr-b.card.apr:b.net-a.net;});
+    r.sort(function(a,b){return a.card.apr!==b.card.apr?a.card.apr-b.card.apr:(a.card.fee!==b.card.fee?a.card.fee-b.card.fee:b.net-a.net);});
     return r[0];
   }
   r.sort(function(a,b){return b.net-a.net;});
@@ -1028,16 +1048,35 @@ function analyse(p){
     if(p.priority==="safety")return a.card.apr!=null&&b.card.apr!=null&&a.card.apr<=b.card.apr;
     return b.net-a.net<=margin;
   }
+  var choice=bankChoiceOf(p);
   var verdict="SHIFT", final=best;
-  /* KEEP: current card already close enough (₹1,000). UPGRADE: own bank's
-     best is within the ₹3,000 own-bank margin, so stay with that bank.
-     SHIFT to another bank only when the gap is more than ₹3,000. If the
-     customer's present card is itself (or beats) their bank's best pick
-     inside the margin, that is KEEP, never an "upgrade" to the same card. */
-  if(present&&present.net!=null&&best&&within(present,best,CLOSE_ENOUGH)){verdict="KEEP";final=present;}
-  else if(ownBest&&best&&within(ownBest,best,OWN_BANK_MARGIN)){
-    if(present&&present.net!=null&&present.net>=ownBest.net&&within(present,best,OWN_BANK_MARGIN)){verdict="KEEP";final=present;}
-    else{verdict="UPGRADE";final=ownBest;}
+  /* The customer's bank choice decides the pool for the MAIN recommendation:
+     - present: only the own bank's best eligible scored card (or keeping the
+       present card when it is close enough). Another bank is never main,
+       even when it saves more than ₹3,000; it is shown as another option.
+       If the own bank has no scored/eligible card, final stays null rather
+       than quietly switching banks.
+     - explore: the best card overall for the customer's priority can win,
+       even from another bank, with the own-bank comparison and gap shown.
+       Keeping the present card still applies inside the ₹1,000 close line.
+     - not chosen yet (internal previews only; the UI gates the result):
+       the old default comparison — own bank inside the ₹3,000 margin,
+       another bank only beyond it. */
+  if(choice==="present"&&ownBank){
+    if(ownBest){
+      if(present&&present.net!=null&&present.card.bank===p.bankId&&within(present,ownBest,CLOSE_ENOUGH)){verdict="KEEP";final=present;}
+      else{verdict="UPGRADE";final=ownBest;}
+    }else{verdict="OWN_UNAVAILABLE";final=null;}
+  }else if(choice==="explore"){
+    if(present&&present.net!=null&&best&&within(present,best,CLOSE_ENOUGH)){verdict="KEEP";final=present;}
+    else if(best&&ownBank&&best.card.bank===p.bankId){verdict="UPGRADE";final=best;}
+    else{verdict="SHIFT";final=best;}
+  }else{
+    if(present&&present.net!=null&&best&&within(present,best,CLOSE_ENOUGH)){verdict="KEEP";final=present;}
+    else if(ownBest&&best&&within(ownBest,best,OWN_BANK_MARGIN)){
+      if(present&&present.net!=null&&present.net>=ownBest.net&&within(present,best,OWN_BANK_MARGIN)){verdict="KEEP";final=present;}
+      else{verdict="UPGRADE";final=ownBest;}
+    }
   }
   var typicalInterest=Math.round(totalSpend(p)*(((bestOverall&&bestOverall.card.apr!=null)?bestOverall.card.apr:42)/100)*0.5);
   var modeLine="";
@@ -1056,14 +1095,16 @@ function analyse(p){
   if(ownBest&&(!present||ownBest.card.id!==present.card.id))ids.push(ownBest.card.id);
   if(best&&ids.indexOf(best.card.id)<0)ids.push(best.card.id);
   for(var i=0;i<scored.length&&ids.length<3;i++)if(ids.indexOf(scored[i].card.id)<0)ids.push(scored[i].card.id);
-  return {scored:scored,best:best,bestOverall:bestOverall,present:present,ownBest:ownBest,ownBank:ownBank,ownStatus:ownStatus,ownGap:(ownBest&&best?best.net-ownBest.net:null),final:final,verdict:verdict,
+  var otherBest=scored.filter(function(x){return x.card.bank!==p.bankId;})[0]||null;
+  var otherPick=pickBest(scored.filter(function(x){return x.card.bank!==p.bankId;}),p);
+  return {scored:scored,best:best,bestOverall:bestOverall,present:present,ownBest:ownBest,ownBank:ownBank,ownStatus:ownStatus,ownGap:(ownBest&&best?best.net-ownBest.net:null),final:final,verdict:verdict,bankChoice:choice,otherBest:otherBest,otherPick:otherPick,
     safetyPick:safetyPickOf(scored,p),upiPick:upiPick,zeroFeePick:zeroFeePick,typicalInterest:typicalInterest,
     modeLine:modeLine,closeEnough:closeEnough,networkTieNote:networkTieNote,defaultCompareIds:ids.slice(0,3)};
 }
 function presetProfile(pr,keepBank){
   var p=JSON.parse(JSON.stringify(DEFAULT_PROFILE));
   p.spends=pr.spends.slice(); p.income=pr.income||"mid"; p.purpose=pr.purpose||"everyday"; p.priority=pr.priority||"rewards";
-  if(keepBank){p.bankId=profile.bankId;p.presentId=profile.presentId;}
+  if(keepBank){p.bankId=profile.bankId;p.bankChoice=profile.bankChoice;p.presentId=profile.presentId;}
   return p;
 }
 var CAT_WORDS=["shopping","food & dining","fuel","travel","everyday spends"];
@@ -1415,11 +1456,12 @@ function ctaBlock(title,sub,btnLabel,href,subLinkLabel,subHref){
     +'<div class="cta-side"><a class="btn btn-brand" href="'+href+'">'+esc(btnLabel)+' →</a>'
     +(subLinkLabel?'<a class="sub" href="'+subHref+'">'+esc(subLinkLabel)+'</a>':"")+'</div></div>';
 }
-var RULES_HOME=["Your stated priority decides the ranking","Safety before savings","No CIBIL score, no jargon","One formula: rewards minus fee minus interest","Within ₹1,000 a year, the cheaper card wins","Eligibility is checked before recommending","Rule 1: your bank first — within ₹3,000/yr, stay with your bank","Official bank data and official links only","Points counted at redemption value","Benefits are shown, never counted as savings","One card at a time for beginners","Pay the full bill and interest is ₹0"];
+var RULES_HOME=["Your stated priority decides the ranking","Safety before savings","No CIBIL score, no jargon","One formula: rewards minus fee minus interest","Within ₹1,000 a year, the cheaper card wins","Eligibility is checked before recommending","Your bank, your choice: present bank only, or explore other banks","Official bank data and official links only","Points counted at redemption value","Benefits are shown, never counted as savings","One card at a time for beginners","Pay the full bill and interest is ₹0"];
 var FAQ_HOME=[
  ["Is CardCompare free to use?","Yes. There is no account, phone number, email or CIBIL check. Your spending starts at ₹0 every time you open CardCompare, and your answers stay in this browser tab while you use the site. Nothing is saved between visits."],
  ["How do you make money?","We do not take commissions from card issuers, so the ranking cannot be bought. One formula is applied to every scored card."],
- ["How is the result calculated?","First we ask your bank. Then annual rewards on your spending, minus the annual fee, minus interest if you do not pay in full. If your bank’s best eligible card is within ₹3,000 a year of the highest net value, your bank’s card wins; only a gap bigger than ₹3,000 sends you to another bank, and we show that gap. Other-bank cards are still shown at the bottom of the result as other options, with the extra amount they would save."],
+ ["Where do you want your card?","You choose. “In my present bank” means only the best card from the bank where you already have an account can be the main recommendation — other banks are shown at the bottom as other options, even if one saves more than ₹3,000 a year. “Explore other banks” means the best card overall for your priority and spending can win, and we still show your bank’s best card and the gap. Neither choice is assumed. If you have no bank account, or your bank is not in our scored list, we explore other banks and say so plainly."],
+ ["How is the result calculated?","First we ask your bank and where you want your card. Then annual rewards on your spending, minus the annual fee, minus interest if you do not pay in full. In present-bank mode your bank’s best eligible card is the recommendation. In explore mode the best overall for your priority can win, with your bank’s best and the gap shown; a gap inside ₹3,000 a year is called out as a small gain from changing banks."],
  ["Which cards do you cover?",TOTAL_CARDS+" cards are listed bank-wise: "+CARDS_IN_16+" from the 16 biggest banks (7 government and 9 private), plus Federal Bank and slice. "+SCORED.length+" cards are scored in detail, "+DETAILED_NOT_SCORED.length+" more are shown in detail but not scored, and "+LISTED_ONLY.length+" listed-only cards are marked “not scored” because their rewards and charges are not verified in our data."],
  ["How current is the data?","The original scored cards were checked on "+CHECKED+", and 16 more scored cards were checked on "+BATCH_CHECKED+", against official bank pages, MITCs and Key Fact Statements. Information that could not be confirmed is marked \"Not verified\"."]
 ];
@@ -1440,11 +1482,11 @@ function renderHome(){
   ].map(function(s){return '<div class="stat"><div class="num tnum">'+s[0]+'</div><div class="lab">'+s[1]+'</div><div class="sub">'+s[2]+'</div></div>';}).join("");
   var bankChips=BANKS.map(function(b){return '<a class="bank-chip" style="background:'+b.color+'" href="#/bank/'+b.id+'" title="See all '+catalogForBank(b.id).length+' '+esc(b.name)+' cards">'+esc(b.ini)+'</a>';}).join("");
   var steps=[
-    ["01","▦","Tell us your bank first","The bank where you already have an account. Our first rule: start there."],
+    ["01","▦","Your bank, your choice","Tell us your present bank, then choose: a card in that bank, or explore other banks."],
     ["02","▤","Enter your spending","Five categories. We score "+SCORED.length+" cards in detail: rewards minus fee minus interest."],
-    ["03","▧","Read the result","Your bank’s card, unless another bank beats it by more than ₹3,000 a year — then we show the gap."]
+    ["03","▧","Read the result","Present-bank mode keeps your bank first. Explore mode shows the best overall and your bank’s gap."]
   ].map(function(s){return '<div class="step"><div class="row"><span class="n">'+s[0]+'</span><span class="ic">'+s[1]+'</span></div><h3>'+s[2]+'</h3><p>'+s[3]+'</p></div>';}).join("");
-  var checks=["Your bank first: within ₹3,000 a year of the best, we recommend your bank’s card","Points counted at their redemption value","Monthly caps and fee waivers included","If your current card is already best, we say so"]
+  var checks=["Your choice first: present bank only, or explore other banks — neither assumed","Points counted at their redemption value","Monthly caps and fee waivers included","If your current card is already best, we say so"]
     .map(function(t){return '<li><span class="ck">✓</span>'+t+'</li>';}).join("");
   function bar(label,val,max,cls){
     var w=val===0?0:Math.max(3,Math.round(val/max*100));
@@ -1478,7 +1520,7 @@ function renderHome(){
   return '<section class="hero"><div class="hero-in"><div>'
     +'<span class="pill"><i></i> India · '+TOTAL_CARDS+' cards listed · '+SCORED.length+' scored in detail <span class="hide-sm">· rates verified Dec 2026</span></span>'
     +'<h1>The credit card that pays you back the most.</h1>'
-    +bullets(["Tell us your bank first, then how you spend.","<b>"+TOTAL_CARDS+" cards</b> listed bank-wise: "+CARDS_IN_16+" from India’s 16 biggest banks, plus Federal Bank and slice.",SCORED.length+" scored in detail: rewards − fee − interest.","You get <b>one clear answer</b>."],"light")
+    +bullets(["Tell us your bank, choose present bank or explore other banks, then how you spend.","<b>"+TOTAL_CARDS+" cards</b> listed bank-wise: "+CARDS_IN_16+" from India’s 16 biggest banks, plus Federal Bank and slice.",SCORED.length+" scored in detail: rewards − fee − interest.","You get <b>one clear answer</b>."],"light")
     +'<div class="hero-cta"><a class="btn btn-lime" href="#/find">Find my card →</a><a class="btn btn-ghost-dark" href="#/banks">Browse by bank &amp; card type</a></div>'
     +'<div class="hero-points">'+pts+'</div></div>'
     +'<div class="preview"><div class="preview-head"><span class="eyebrow" style="color:rgba(255,255,255,.55)">Instant preview</span><span class="live"><i></i> live scoring</span></div>'
@@ -1489,8 +1531,8 @@ function renderHome(){
     +'<dl class="preview-stats"><div><dt>Rewards</dt><dd class="tnum">'+inr(fin.rewardsYear)+'</dd></div>'
     +'<div><dt>Fee</dt><dd class="tnum">'+(fin.effFee===0?"₹0":"-"+inr(fin.effFee))+'</dd></div>'
     +'<div><dt>Interest</dt><dd class="tnum">'+(fin.interestCost?"-"+inr(fin.interestCost):"₹0")+'</dd></div></dl>'
-    +'<button type="button" class="preview-btn" id="preview-breakdown">See the breakdown — first, your bank →</button>'
-    +'<p class="preview-note">Preview on '+inr(totalSpend(pp))+'/month spend · your recommendation starts with your bank</p></div>'
+    +'<button type="button" class="preview-btn" id="preview-breakdown">See the breakdown — your bank, your choice →</button>'
+    +'<p class="preview-note">Preview on '+inr(totalSpend(pp))+'/month spend · your recommendation follows your bank choice</p></div>'
     +'</div></section>'
     +'<section class="stats"><div class="stats-in">'+stats+'</div></section>'
     +'<section class="banks-strip"><div class="banks-strip-in"><span class="eyebrow muted" style="margin-right:4px">Banks covered</span>'+bankChips+'<a href="#/banks">All '+BANKS.length+' banks →</a></div></section>'
@@ -1553,9 +1595,9 @@ function wireHome(){
 <script>
 var findStep=1;
 var FIND_STEPS=[
- {n:1,title:"Your details",sub:"Your bank first"},
+ {n:1,title:"Your details",sub:"Bank + where you want the card"},
  {n:2,title:"Your spending",sub:"Five categories"},
- {n:3,title:"Your priority",sub:"Income, bill, priority"}
+ {n:3,title:"Your priority",sub:"Bank choice, income, bill"}
 ];
 var PRIORITIES=[
  ["rewards","Most rewards & savings","Highest net saving after fee and interest."],
@@ -1591,12 +1633,45 @@ function presentBelongsToBank(){
   }
   return false;
 }
+function bankChoiceField(){
+  var own=bankOf(profile.bankId);
+  var ownName=own?own.name.replace(/ \(.*\)/,""):"your present bank";
+  var choice=bankChoiceOf(profile);
+  var noOwnBank=profile.bankId==="other"||profile.bankId==="none";
+  var intro=!profile.bankId
+    ? "Pick your bank above first. Then tell us where you want the card — we will not assume it."
+    : noOwnBank
+      ? (profile.bankId==="other"
+        ? "Your bank is not in our scored list, so there is no present-bank card we can honestly recommend yet. We will explore other banks and say so plainly."
+        : "You don’t have a bank account yet, so there is no present bank to start from. We will explore other banks and say so plainly.")
+      : "This choice decides the recommendation. You can change it in the priority step before seeing your result.";
+  function opt(value,title,sub){
+    var on=choice===value;
+    var disabled=noOwnBank&&value==="present";
+    return '<button type="button" class="opt bank-choice'+(on?" on":"")+'" data-bank-choice="'+value+'" aria-pressed="'+on+'"'
+      +(disabled?' disabled style="opacity:.45;cursor:not-allowed"':"")+'>'
+      +'<span class="choice-mark" aria-hidden="true">'+(on?"✓":"")+'</span><span style="display:block">'+title+'</span>'
+      +'<span class="sub">'+sub+'</span></button>';
+  }
+  return '<div class="field"><h3 style="font-size:20px">Where do you want your card?</h3><p>'+esc(intro)+'</p>'
+    +'<div class="bank-choice-grid">'
+    +opt("present","In my present bank","Only the best card from "+esc(ownName)+", where you already have an account, can be the main recommendation. Other banks may be shown at the bottom as other options.")
+    +opt("explore","Explore other banks","We check all scored banks for your priority and spending. The best card overall can win, and we still show your bank’s best card and the gap.")
+    +'</div>'
+    +(profile.bankId&&!noOwnBank&&!choice?'<div class="alert gold">Choose one to continue. Neither option is assumed.</div>':"")
+    +(choice==="present"&&own?'<div class="alert brand">You chose <b>your present bank</b>. Another bank will not become the main recommendation, even if it saves more than ₹3,000 a year.</div>':"")
+    +(choice==="explore"&&own?'<div class="alert brand">You chose to <b>explore other banks</b>. If another bank wins for your priority, we will show how much more it saves than '+esc(ownName)+'’s best card.</div>':"")
+    +'</div>';
+}
 function recommendedBox(){
   var res=analyse(profile);
   var head='<div style="border:1.5px solid var(--brand);background:var(--brand-soft);border-radius:18px;padding:20px;margin-top:30px">'
     +'<span class="eyebrow brand">Recommended for your choice</span>';
   if(!profile.bankId){
-    return head+'<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Pick your bank above first. Rule 1: we recommend from the bank where you already have an account, and only move to another bank if it beats yours by more than ₹3,000 a year.</p></div>';
+    return head+'<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Pick your bank above first, then choose: <b>in my present bank</b> or <b>explore other banks</b>. Neither is assumed, and no card is recommended before that choice.</p></div>';
+  }
+  if(!bankChoiceOf(profile)){
+    return head+'<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Where do you want your card? Choose <b>in my present bank</b> or <b>explore other banks</b> above. Your choice decides the recommendation — we will not assume it.</p></div>';
   }
   if(!hasSpend()){
     return head+'<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Your spending starts at <b>₹0</b> — nothing is pre-filled. Drag the sliders in the spending step, and only the amount you set is calculated.</p></div>';
@@ -1604,37 +1679,53 @@ function recommendedBox(){
   if(profile.bankId==="other"||profile.bankId==="none"){
     var fin0=res.final;
     return head+'<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">'
-      +(profile.bankId==="other"?"Your bank is not in our scored list, so this is the best scored card overall for your spending.":"You don’t have a bank account yet, so this is the best scored card overall for your spending.")
+      +(profile.bankId==="other"?"Your bank is not in our scored list, so we explore other banks: this is the best scored card overall for your priority and spending.":"You don’t have a bank account yet, so we explore other banks: this is the best scored card overall for your priority and spending.")
       +'</p>'+(fin0?recRow("Best overall",fin0):"")+'</div>';
   }
   var b=res.ownBank, bname=b?b.name.replace(/ \(.*\)/,""):"your bank";
   var html=head;
   if(res.ownStatus==="no-scored"){
-    html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Your bank is <b>'+esc(bname)+'</b>. We list '+catalogForBank(profile.bankId).length+' '+esc(bname)+' cards bank-wise, but none is scored in detail yet, so we cannot honestly recommend one from your bank yet. This is the best scored card overall for your spending:</p>'
-      +(res.final?recRow("Best overall",res.final):"");
+    html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Your bank is <b>'+esc(bname)+'</b>. We list '+catalogForBank(profile.bankId).length+' '+esc(bname)+' cards bank-wise, but none is scored in detail yet, so we cannot honestly recommend one from your bank yet.'+(res.bankChoice==="present"?' Because you chose your present bank, another bank is <b>not</b> made the main recommendation. You can switch to “Explore other banks” if you want the best overall.':' Because you chose to explore other banks, this is the best scored card overall for your priority and spending:')+'</p>'
+      +(res.bankChoice==="present"?(res.otherPick?recRow("Other option · not the main recommendation",res.otherPick):""):(res.final?recRow("Best overall",res.final):""));
   }else if(res.ownStatus==="not-eligible"){
-    html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Your bank is <b>'+esc(bname)+'</b>, but its scored card needs a higher income band than the one selected, so we do not recommend it. This is the best eligible card overall for your spending:</p>'
-      +(res.final?recRow("Best eligible overall",res.final):"");
+    html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Your bank is <b>'+esc(bname)+'</b>, but its scored card needs a higher income band than the one selected, so we do not recommend a card you are unlikely to be approved for.'+(res.bankChoice==="present"?' Because you chose your present bank, another bank is <b>not</b> made the main recommendation. You can switch to “Explore other banks” if you want the best eligible overall.':' Because you chose to explore other banks, this is the best eligible card overall for your priority and spending:')+'</p>'
+      +(res.bankChoice==="present"?(res.otherPick?recRow("Other option · not the main recommendation",res.otherPick):""):(res.final?recRow("Best eligible overall",res.final):""));
   }else if(res.ownStatus==="apr-unverified"){
-    html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Your bank is <b>'+esc(bname)+'</b>, but its scored card’s interest rate is not verified, and you may not pay the full bill — so we do not rank it until that rate is confirmed. This is the best card overall with a verified interest rate:</p>'
-      +(res.final?recRow("Best overall · verified interest",res.final):"");
+    html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Your bank is <b>'+esc(bname)+'</b>, but its scored card’s interest rate is not verified, and you may not pay the full bill — so we do not rank it until that rate is confirmed.'+(res.bankChoice==="present"?' Because you chose your present bank, another bank is <b>not</b> made the main recommendation. You can switch to “Explore other banks” for the best card with a verified interest rate.':' Because you chose to explore other banks, this is the best card overall with a verified interest rate:')+'</p>'
+      +(res.bankChoice==="present"?(res.otherPick?recRow("Other option · not the main recommendation",res.otherPick):""):(res.final?recRow("Best overall · verified interest",res.final):""));
   }else if(res.ownBest){
-    html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">Starting with <b>'+esc(bname)+'</b>, where you have your account. Figures use only the spending amount you set — drag the sliders in the spending step to change it.</p>'
-      +recRow("Best from your bank · start here",res.ownBest);
+    var presentMode=res.bankChoice==="present";
+    html+='<p style="font-size:14.5px;line-height:1.65;margin:10px 0 0;color:var(--ink2)">'
+      +(presentMode
+        ? 'You chose <b>in my present bank</b> (<b>'+esc(bname)+'</b>), so only a '+esc(bname)+' card can be the main recommendation. Figures use only the spending amount you set.'
+        : 'You chose to <b>explore other banks</b>. Your bank is <b>'+esc(bname)+'</b>; we still show its best card and the gap honestly. Figures use only the spending amount you set.')
+      +'</p>'
+      +recRow(presentMode?(res.final&&res.final.card.id===res.ownBest.card.id?"Recommended · from your present bank":"Best new card from your present bank"):"Best from your bank · for comparison",res.ownBest);
     if(res.final&&res.final.card.id!==res.ownBest.card.id){
       var finalIsOwn=res.final.card.bank===profile.bankId;
-      html+=recRow(finalIsOwn?"Recommended · from your bank":"Recommended overall",res.final)
-        +'<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)">'+(res.ownGap>OWN_BANK_MARGIN&&!finalIsOwn
-          ? 'It beats your bank’s best by <b>'+inr(res.ownGap)+' a year</b> — more than ₹3,000 — so only then do we recommend another bank.'
-          : finalIsOwn
-            ? 'This is from your bank, where you have your account. Another bank is recommended only if it beats your bank’s best by more than ₹3,000 a year; other-bank options are shown at the bottom of the full result, with the extra amount each would save.'
-            : 'Your bank was checked first; this one is recommended for the priority you picked in the last step.')+'</p>';
+      html+=recRow(finalIsOwn?"Recommended · keep your present card":"Recommended overall · you chose to explore",res.final)
+        +'<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)">'
+        +(finalIsOwn
+          ? 'This is from your bank, where you have your account.'
+          : 'It saves <b>'+inr(res.ownGap)+' a year more</b> than your bank’s best card'+(res.ownGap>OWN_BANK_MARGIN?' — more than the ₹3,000 own-bank margin.':' — inside the ₹3,000 own-bank margin, so changing banks is a small gain; it is shown first only because you chose to explore other banks.'))
+        +'</p>';
+    }else if(presentMode){
+      var otherPick=res.otherPick;
+      html+='<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)">This stays the main recommendation because you chose your present bank.'
+        +(otherPick&&otherPick.net>res.ownBest.net
+          ? ' The best other-bank option for your priority, '+esc(shortName(otherPick.card))+', would save <b>'+inr(otherPick.net-res.ownBest.net)+' a year more</b>'+(otherPick.net-res.ownBest.net>OWN_BANK_MARGIN?' — more than ₹3,000 —':' —')+' but it is shown at the bottom of the full result as another option, not the main recommendation.'
+          : ' No other-bank card beats it for your priority on the spending you set.')+'</p>';
     }else{
-      var otherBest=res.scored.filter(function(x){return x.card.bank!==profile.bankId;})[0]||null;
-      html+='<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)">This stays the recommendation unless another bank beats it by more than ₹3,000 a year on the spending you set.'
-        +(otherBest&&otherBest.net>res.ownBest.net
-          ? ' The best other-bank option, '+esc(shortName(otherBest.card))+', would save <b>'+inr(otherBest.net-res.ownBest.net)+' a year more</b>'+(otherBest.net-res.ownBest.net<=OWN_BANK_MARGIN?' — inside the ₹3,000 margin, so':' —')+' it is shown at the bottom of the full result as another option, not the main recommendation.'
-          : ' No other-bank card beats it on the spending you set.')+'</p>';
+      html+='<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)">You explored other banks, and your own bank still wins for your priority'
+        +(res.otherPick&&res.otherPick.net>res.ownBest.net
+          ? ' after the close-enough rules, even though '+esc(shortName(res.otherPick.card))+' is '+inr(res.otherPick.net-res.ownBest.net)+' a year ahead on raw net value.'
+          : '. No other-bank card beats it on the spending you set.')+'</p>';
+    }
+    if(profile.priority==="zerofee"&&res.final&&res.final.card.fee!==0){
+      html+='<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)"><b>Please note:</b> your bank has no scored ₹0-fee card for this income band, so this closest present-bank card charges '+inr(res.final.card.fee)+' a year and does not meet your zero-fee priority. ₹0-fee other-bank options are shown at the bottom of the full result.</p>';
+    }
+    if(profile.priority==="safety"&&res.final&&res.safetyPick&&res.safetyPick.card.id!==res.final.card.id){
+      html+='<p style="font-size:13.5px;line-height:1.6;margin:12px 0 0;color:var(--ink2)"><b>Please note:</b> the safest card overall is '+esc(shortName(res.safetyPick.card))+' at '+res.safetyPick.card.apr+'% interest a year. It is shown in the full result; your present-bank card above is the safest eligible card from your bank.</p>';
     }
   }
   return html+'</div>';
@@ -1651,10 +1742,16 @@ function recommendedBox(){
 function findSidePanel(){
   var res=analyse(profile), fin=res.final;
   if(!profile.bankId){
-    return '<div class="panel side-panel"><span class="eyebrow brand">Rule 1: your bank first</span>'
+    return '<div class="panel side-panel"><span class="eyebrow brand">Your bank, your choice</span>'
       +'<h3 class="heading" style="font-size:20px;margin-top:12px">No recommendation yet.</h3>'
-      +bullets(["First, the bank where you already have an account.","If its best eligible card is within ₹3,000 a year of the best overall, we recommend your bank’s card.","Only a bigger gap sends you to another bank — and we show the gap."],"small")
+      +bullets(["First, the bank where you already have an account.","Then choose: in my present bank, or explore other banks.","Neither is assumed — your choice decides the recommendation."],"small")
       +'<button type="button" class="btn btn-dark" style="width:100%;margin-top:20px;padding:13px" data-goto-step="1">Pick your bank first</button></div>';
+  }
+  if(!bankChoiceOf(profile)){
+    return '<div class="panel side-panel"><span class="eyebrow brand">Where do you want your card?</span>'
+      +'<h3 class="heading" style="font-size:20px;margin-top:12px">Choose first.</h3>'
+      +bullets(["<b>In my present bank:</b> only your bank’s card can be the main recommendation.","<b>Explore other banks:</b> the best card overall for your priority can win, with your bank’s gap shown."],"small")
+      +'<button type="button" class="btn btn-dark" style="width:100%;margin-top:20px;padding:13px" data-goto-step="1">Choose where you want your card</button></div>';
   }
   if(!hasSpend()){
     return '<div class="panel side-panel"><span class="eyebrow brand">Your spending</span>'
@@ -1662,7 +1759,13 @@ function findSidePanel(){
       +bullets(["Nothing is pre-filled, and no previous spending is saved.","Drag the sliders to your real monthly amounts.","Only the amount you set is calculated — your recommendation appears here."],"small")
       +'<button type="button" class="btn btn-dark" style="width:100%;margin-top:20px;padding:13px" data-goto-step="2">Set your spending</button></div>';
   }
-  if(!fin)return '<div class="panel side-panel"><span class="eyebrow muted">Result so far</span><p class="muted" style="line-height:1.6">No eligible card found. Try raising your income band or lowering your spends.</p></div>';
+  if(!fin){
+    if(res.verdict==="OWN_UNAVAILABLE")return '<div class="panel side-panel"><span class="eyebrow brand">In my present bank</span>'
+      +'<h3 class="heading" style="font-size:20px;margin-top:12px">No present-bank recommendation yet.</h3>'
+      +'<p class="muted" style="line-height:1.6">Your bank has no scored, eligible card we can honestly recommend for these answers, so another bank is not made the main recommendation. Switch to “Explore other banks” if you want the best overall.</p>'
+      +'<button type="button" class="btn btn-dark" style="width:100%;margin-top:20px;padding:13px" data-goto-step="3">Change my choice</button></div>';
+    return '<div class="panel side-panel"><span class="eyebrow muted">Result so far</span><p class="muted" style="line-height:1.6">No eligible card found. Try raising your income band or lowering your spends.</p></div>';
+  }
   var rows=[],seen={};
   function addRow(label,x){
     if(!x)return;
@@ -1675,10 +1778,11 @@ function findSidePanel(){
   var ruleRows=rows.map(function(r){
     return '<div class="r"><span class="nm">'+esc(shortName(r.x.card))+'<span class="muted" style="display:block;font-size:11.5px;font-weight:400">'+esc(r.label)+'</span></span><span class="tnum">'+inr(r.x.net)+'/yr</span></div>';
   }).join("");
-  var verdictLine=res.verdict==="UPGRADE"?"Your bank first — this card is from your bank."
+  var verdictLine=res.bankChoice==="present"
+    ?(res.verdict==="KEEP"?"You chose your present bank — keep your current card.":"You chose your present bank — this card is from your bank.")
+    :res.verdict==="UPGRADE"?"You explored other banks — your own bank still wins."
     :res.verdict==="KEEP"?"Your current card is already close to the best."
-    :(res.ownBest&&res.ownGap>OWN_BANK_MARGIN?"Another bank only because it beats your bank by more than ₹3,000 — "+inr(res.ownGap)+" a year."
-      :res.ownBest?"Your bank was checked first; this fits your chosen priority better."
+    :(res.ownBest?"You chose to explore other banks — this saves "+inr(res.ownGap)+" a year more than your bank’s best."
       :res.ownStatus==="no-scored"?"Your bank has no scored card yet, so this is the best overall."
       :res.ownStatus==="not-eligible"?"Your bank’s scored card needs a higher income band, so this is the best eligible overall."
       :res.ownStatus==="apr-unverified"?"Your bank’s scored card has no verified interest rate, so it is left out while the bill may not be paid in full."
@@ -1694,7 +1798,7 @@ function findSidePanel(){
     +'<div class="r"><span class="muted">Fee</span><span class="tnum">'+(fin.effFee?"-"+inr(fin.effFee):"₹0")+'</span></div>'
     +'<div class="r"><span class="muted">Interest</span><span class="tnum">'+(fin.interestCost?"-"+inr(fin.interestCost):"₹0")+'</span></div>'
     +'<div class="r"><span class="muted">Spend / month</span><span class="tnum">'+inr(totalSpend(profile))+'</span></div></div>'
-    +'<div class="top3"><span class="eyebrow muted">How Rule 1 applies</span>'+ruleRows+'</div>'
+    +'<div class="top3"><span class="eyebrow muted">How your choice applies</span>'+ruleRows+'</div>'
     +'<a class="btn btn-dark" style="width:100%;margin-top:22px;padding:13px" href="#/result">Open the full result →</a>'
     +'<div style="text-align:center;margin-top:14px"><a class="textlink" style="font-size:13.5px" href="#/methodology">How this number is calculated</a></div></div>';
 }
@@ -1723,7 +1827,7 @@ function renderFind(){
     var listedPresent=profile.presentId.indexOf("listed:")===0;
     body='<div class="panel"><h2 class="heading" style="font-size:22px">Your details</h2>'
       +'<div class="field" style="margin-top:22px"><h3>Your bank — where do you have an account?</h3>'
-      +'<p>Rule 1: we recommend from your present bank first. If its best eligible card is within ₹3,000 a year of the best overall, that is the recommendation. Only a gap bigger than ₹3,000 sends you to another bank; other-bank cards are still shown at the bottom of the result as other options.</p>'
+      +'<p>First tell us your present bank. Then you choose where you want the card: only from this bank, or explore other banks too. We do not assume that choice.</p>'
       +'<div class="eyebrow muted" style="margin-top:18px">Government banks (7)</div><div class="bank-grid">'+bankOpts("public")+'</div>'
       +'<div class="eyebrow muted" style="margin-top:18px">Private banks (9)</div><div class="bank-grid">'+bankOpts("private")+'</div>'
       +(fedOpt?'<div class="eyebrow muted" style="margin-top:18px">Also scored</div><div class="bank-grid">'+fedOpt+'</div>':"")
@@ -1731,18 +1835,19 @@ function renderFind(){
       +'<button type="button" class="chipbtn'+(profile.bankId==="other"?" on":"")+'" data-bank="other">My bank is not in this list</button>'
       +'<button type="button" class="chipbtn'+(profile.bankId==="none"?" on":"")+'" data-bank="none">I don’t have a bank account yet</button></div>'
       +(!profile.bankId?'<div class="alert gold">Pick your bank to continue. Nothing is assumed — we do not guess your bank.</div>':"")
-      +(profile.bankId==="other"?'<div class="alert brand">No problem. Your bank is not in our scored list, so we will recommend the best scored card overall and say so plainly.</div>':"")
-      +(profile.bankId==="none"?'<div class="alert brand">No problem. With no bank account yet, we will recommend the best scored card overall and say so plainly.</div>':"")
+      +(profile.bankId==="other"?'<div class="alert brand">No problem. Your bank is not in our scored list, so the path is to explore other banks — we will say so plainly.</div>':"")
+      +(profile.bankId==="none"?'<div class="alert brand">No problem. With no bank account yet, the path is to explore other banks — we will say so plainly.</div>':"")
       +'</div>'
+      +bankChoiceField()
       +'<div class="field"><h3>Your present credit card</h3><p>'+esc(presentNote)+'</p>'
       +'<div style="margin-top:14px"><select class="select" id="present-select" style="max-width:100%" aria-label="Your present credit card"'+((!profile.bankId||profile.bankId==="other"||profile.bankId==="none")?" disabled":"")+'>'+presentOptionsForBank()+'</select></div>'
-      +(listedPresent?'<div class="alert gold">That card is listed bank-wise but not scored in detail yet, so we cannot honestly compare “keep it” against a new card. The recommendation below is still based on your bank first.</div>':"")
+      +(listedPresent?'<div class="alert gold">That card is listed bank-wise but not scored in detail yet, so we cannot honestly compare “keep it” against a new card. The recommendation below still follows the bank choice you made above.</div>':"")
       +'</div>'
       +recommendedBox()
       +'<div class="find-nav"><span></span>'
-      +(profile.bankId
+      +(profile.bankId&&bankChoiceOf(profile)
         ? '<button type="button" class="btn btn-dark" style="padding:13px 26px" data-goto-step="2">Next: your spending →</button>'
-        : '<button type="button" class="btn btn-dark" style="padding:13px 26px;opacity:.45" data-goto-step="2" aria-disabled="true">Pick your bank first</button>')
+        : '<button type="button" class="btn btn-dark" style="padding:13px 26px;opacity:.45" data-goto-step="2" aria-disabled="true">'+(!profile.bankId?"Pick your bank first":"Choose where you want your card")+'</button>')
       +'</div></div>';
   }else if(findStep===2){
     var rows=CATS.map(function(cat,i){
@@ -1757,7 +1862,7 @@ function renderFind(){
         +'<input type="range" min="0" max="30000" step="500" value="'+profile.spends[i]+'" data-spend-range="'+i+'" aria-label="'+esc(cat.label)+' per month"></div>';
     }).join("");
     body='<div class="panel"><h2 class="heading" style="font-size:22px">Your spending</h2>'
-      +'<p class="muted" style="font-size:14px;line-height:1.6;margin:10px 0 0">Every category starts at <b style="color:var(--ink)">₹0</b> — nothing is pre-filled, and no previous spending is saved. Drag a slider or type an amount: only what you set is calculated. Your bank stays selected, and the recommendation updates from your bank first.</p>'
+      +'<p class="muted" style="font-size:14px;line-height:1.6;margin:10px 0 0">Every category starts at <b style="color:var(--ink)">₹0</b> — nothing is pre-filled, and no previous spending is saved. Drag a slider or type an amount: only what you set is calculated. Your bank and your bank choice stay selected, and the recommendation updates for that choice.</p>'
       +'<div style="margin-top:14px">'+rows+'</div>'
       +'<div class="total-row"><span style="font-weight:600">Total spend per month</span><span class="tnum" style="font-size:22px;font-weight:600" id="find-total">'+inr(totalSpend(profile))+'</span></div>'
       +'<p class="muted" id="find-spend-hint" style="font-size:13.5px;line-height:1.6;margin:12px 0 0'+(hasSpend()?';display:none':"")+'">Drag at least one slider above ₹0 to continue — there is no result to calculate at ₹0.</p>'
@@ -1773,30 +1878,30 @@ function renderFind(){
     var purOpts=PURPOSES.map(function(p){
       return '<button type="button" class="chipbtn'+(profile.purpose===p[0]?" on":"")+'" data-purpose="'+p[0]+'" style="padding:11px 18px;font-size:14px">'+p[1]+'</button>';
     }).join("");
-    body='<div class="panel"><div class="field"><h3>Approximate annual income</h3><p>Used only to remove cards you are unlikely to be approved for — including at your own bank.</p>'
+    body='<div class="panel">'+bankChoiceField()+'<div class="field"><h3>Approximate annual income</h3><p>Used only to remove cards you are unlikely to be approved for — including at your own bank.</p>'
       +'<div class="opt3">'+incomeOpts+'</div>'
-      +(res2.ownStatus==="not-eligible"?'<div class="alert gold">Your bank’s scored card needs a higher income band than this, so it cannot be recommended at this band. We will say so in the result instead of quietly switching banks.</div>':"")
+      +(res2.ownStatus==="not-eligible"?'<div class="alert gold">Your bank’s scored card needs a higher income band than this, so it cannot be recommended at this band.'+(res2.bankChoice==="present"?' Because you chose your present bank, we will not quietly switch banks — you can change to “Explore other banks” above.':' Because you chose to explore other banks, the best eligible overall can be recommended, with this reason shown.')+'</div>':"")
       +(res2.ownStatus==="apr-unverified"?'<div class="alert gold">Your bank’s scored card has no verified interest rate, so it is left out of the ranking while the bill may not be paid in full.</div>':"")
       +'</div>'
-      +'<div class="field"><h3>Do you pay the FULL bill every month?</h3><p>Paying in full means no interest. If not, interest is included in the calculation.</p>'
+      +'<div class="field"><h3>Do you pay the FULL bill every month?</h3><p>Paying in full means no interest — the 50-day rule. If not, interest is included in the calculation, and paying only the minimum due is a trap: interest keeps running on the rest.</p>'
       +'<div class="opt-grid">'
       +'<button type="button" class="opt'+(profile.payFull?" on":"")+'" data-payfull="1">Yes, full bill<span class="sub">Interest ₹0</span></button>'
       +'<button type="button" class="opt'+(!profile.payFull?" on":"")+'" data-payfull="0">Not always<span class="sub">Interest applies</span></button></div>'
-      +(!profile.payFull?'<div class="alert danger">Interest on a typical card for your spending is about <b>'+inr(res2.typicalInterest)+' a year</b>, which is more than most cards return in rewards. It is included in the calculation.</div>':"")
+      +(!profile.payFull?'<div class="alert danger"><b>Safety before savings.</b> Interest on a typical card for your spending is about <b>'+inr(res2.typicalInterest)+' a year</b>, which is more than most cards return in rewards. It is included in the calculation. Paying only the minimum due keeps interest running on the rest — the safest card is shown clearly in your result.</div>':"")
       +'</div>'
       +'<div class="field"><h3 style="font-size:22px" class="heading">What matters most?</h3>'
       +'<div class="opt3">'+priOpts+'</div></div>'
       +'<div class="field"><h3>Why do you want a card?</h3>'
       +'<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px">'+purOpts+'</div>'
-      +'<p style="margin-top:16px">Travel and first-card answers also affect the network: Visa or Mastercard for use abroad, RuPay for UPI linking. Your bank still comes first.</p></div>'
+      +'<p style="margin-top:16px">Travel and first-card answers also affect the network: Visa or Mastercard for use abroad, RuPay only for UPI linking. Your bank choice above still decides which banks can be recommended.</p></div>'
       +recommendedBox()
       +'<div class="find-nav"><button type="button" class="btn btn-outline" data-goto-step="2">← Back</button>'
-      +'<div style="text-align:right"><a class="btn btn-brand" href="#/result">Show my card →</a>'
+      +'<div style="text-align:right">'+(bankChoiceOf(profile)?'<a class="btn btn-brand" href="#/result">Show my card →</a>':'<button type="button" class="btn btn-brand" style="opacity:.45" aria-disabled="true">Choose where you want your card first</button>')
       +'<div class="muted" style="font-size:12.5px;margin-top:10px">Nothing else is asked, and nothing leaves your browser.</div></div></div></div>';
   }
   return '<section class="page"><div class="wrap"><span class="eyebrow brand">Find my card</span>'
-    +'<h1>First, your bank. Then your spending.</h1>'
-    +'<p class="lead">Rule 1: we recommend from the bank where you already have an account. Nothing personal — no name, phone, email or CIBIL score.</p>'
+    +'<h1>Your bank. Your choice. Then your spending.</h1>'
+    +'<p class="lead">Tell us your present bank, then choose: a card in that bank, or explore other banks for a better card. Nothing personal — no name, phone, email or CIBIL score.</p>'
     +'<div class="find-grid"><div><div class="stepper">'+stepper+'</div>'+body+'</div>'
     +'<div id="find-side">'+findSidePanel()+'</div></div></div></section>';
 }
@@ -1804,7 +1909,12 @@ function refreshFindSide(){
   var el=document.getElementById("find-side");
   if(el){el.innerHTML=findSidePanel();
     el.querySelectorAll("[data-goto-step]").forEach(function(b){
-      b.addEventListener("click",function(){findStep=Number(b.getAttribute("data-goto-step"));render();window.scrollTo(0,0);});
+      b.addEventListener("click",function(){
+        var n=Number(b.getAttribute("data-goto-step"));
+        if(n>1&&(!profile.bankId||!bankChoiceOf(profile)))n=1;
+        if(n>2&&!hasSpend())n=2;
+        findStep=n;render();window.scrollTo(0,0);
+      });
     });}
   var t=document.getElementById("find-total");
   if(t)t.textContent=inr(totalSpend(profile));
@@ -1816,7 +1926,7 @@ function refreshFindSide(){
 }
 function wireFind(){
   function goStep(n){
-    if(n>1&&!profile.bankId){findStep=1;render();window.scrollTo(0,0);return;}
+    if(n>1&&(!profile.bankId||!bankChoiceOf(profile))){findStep=1;render();window.scrollTo(0,0);return;}
     if(n>2&&!hasSpend()){findStep=2;render();window.scrollTo(0,0);return;}
     findStep=n;render();window.scrollTo(0,0);
   }
@@ -1843,10 +1953,23 @@ function wireFind(){
   });
   document.querySelectorAll("[data-bank]").forEach(function(b){
     b.addEventListener("click",function(){
-      profile.bankId=b.getAttribute("data-bank");profileAnswered=true;
+      var nextBank=b.getAttribute("data-bank");
+      if(nextBank!==profile.bankId){
+        profile.bankId=nextBank;
+        /* A new present bank needs a fresh choice; no account / bank not
+           in the list follows the explore path plainly. */
+        profile.bankChoice=(nextBank==="other"||nextBank==="none")?"explore":null;
+      }
+      profileAnswered=true;
       if(!presentBelongsToBank())profile.presentId="none";
       if(bankOf(profile.bankId))compareBankId=profile.bankId;
       render();
+    });
+  });
+  document.querySelectorAll("[data-bank-choice]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(b.disabled)return;
+      profile.bankChoice=b.getAttribute("data-bank-choice");profileAnswered=true;render();
     });
   });
   var ps=document.getElementById("present-select");
@@ -1869,65 +1992,89 @@ var rankingExpanded=false, linkCopied=false;
 function verdictCopy(res){
   var fin=res.final, b=bankOf(fin.card.bank);
   var bname=b?b.name.replace(/ \(.*\)/,""):"the bank";
+  var ownName=res.ownBank?res.ownBank.name.replace(/ \(.*\)/,""):"your bank";
   if(res.verdict==="KEEP"){
     var gapK=res.best?res.best.net-fin.net:0;
-    return {tag:"KEEP",label:"Current card",head:"Keep your "+shortName(fin.card),
-      body:gapK<=0
-        ? "Your current card already gives the highest annual value for your spending. Changing cards would not help."
-        : gapK<=CLOSE_ENOUGH
-          ? "Your current card is only "+inr(gapK)+" a year behind the highest result ("+shortName(res.best.card)+", "+inr(res.best.net)+"/yr) — inside the ₹1,000 close-enough line, so changing cards is not worth it."
-          : gapK<=OWN_BANK_MARGIN
-            ? "Your current card is only "+inr(gapK)+" a year behind the highest result ("+shortName(res.best.card)+", "+inr(res.best.net)+"/yr) — inside the ₹3,000 own-bank margin, so we do not recommend changing banks for that amount. Other-bank options are shown at the bottom of this result, with the extra amount each would save."
-            : "For the priority you picked, your current card is the right one to keep, even though the highest raw result ("+shortName(res.best.card)+", "+inr(res.best.net)+"/yr) is "+inr(gapK)+" a year ahead.",
-      rec:"Recommendation: keep your card"};
+    var keepBody;
+    if(res.bankChoice==="present"&&res.ownBest&&res.ownBest.card.id!==fin.card.id){
+      keepBody="You chose a card in your present bank ("+ownName+"). Your current card is close enough to the best new "+ownName+" card ("+shortName(res.ownBest.card)+", "+inr(res.ownBest.net)+"/yr), so keeping it is the honest recommendation."
+        +(res.otherPick&&res.otherPick.net>fin.net?" The best other-bank option for your priority, "+shortName(res.otherPick.card)+", would save "+inr(res.otherPick.net-fin.net)+" a year more, but it is shown at the bottom as another option, not the main recommendation, because you chose your present bank.":"");
+    }else if(gapK<=0){
+      keepBody="Your current card already gives the best result for your priority and spending. Changing cards would not help.";
+    }else if(gapK<=CLOSE_ENOUGH){
+      keepBody="Your current card is only "+inr(gapK)+" a year behind the best result for your priority ("+shortName(res.best.card)+", "+inr(res.best.net)+"/yr) — inside the ₹1,000 close-enough line, so changing cards is not worth it.";
+    }else{
+      keepBody="For the priority you picked, your current card is the right one to keep, even though the highest raw result ("+shortName(res.best.card)+", "+inr(res.best.net)+"/yr) is "+inr(gapK)+" a year ahead.";
+    }
+    return {tag:"KEEP",label:res.bankChoice==="present"?"In my present bank":"Current card",head:"Keep your "+shortName(fin.card),body:keepBody,rec:"Recommendation: keep your card"};
   }
   if(res.verdict==="UPGRADE"){
     var sameTop=res.best&&res.best.card.id===fin.card.id;
-    return {tag:"UPGRADE",label:"Your bank first",head:"A card from "+bname+", your bank",
-      body:sameTop
-        ? "Rule 1 applied: this is the best eligible card from "+bname+", where you have your account — and it is also the best overall for your spending. No second banking relationship needed."
+    var upBody;
+    if(res.bankChoice==="present"){
+      upBody="You chose a card in your present bank, so this is the best eligible scored card from "+bname+", where you have your account, for your priority and spending.";
+      if(profile.priority==="zerofee"&&fin.card.fee!==0)upBody+=" Please note: "+bname+" has no scored ₹0-fee card for this income band, so this closest present-bank card charges "+inr(fin.card.fee)+" a year and does not meet your zero-fee priority. ₹0-fee other-bank options are shown at the bottom.";
+      else if(profile.priority==="safety"&&res.safetyPick&&res.safetyPick.card.id!==fin.card.id)upBody+=" This is the safest eligible card from "+bname+" at "+fin.card.apr+"% interest a year. The safest card overall, "+shortName(res.safetyPick.card)+" at "+res.safetyPick.card.apr+"%, is shown below as another option.";
+      if(res.otherPick&&res.otherPick.net>fin.net){
+        var otherGap=res.otherPick.net-fin.net;
+        upBody+=" The best other-bank option for your priority, "+shortName(res.otherPick.card)+", would save "+inr(otherGap)+" a year more"+(otherGap>OWN_BANK_MARGIN?" — more than the ₹3,000 own-bank margin —":" — inside the ₹3,000 own-bank margin —")+" but it is shown at the bottom as another option, not the main recommendation, because you chose your present bank.";
+      }else if(sameTop){
+        upBody+=" It is also the best overall for your priority, so no second banking relationship is needed.";
+      }
+    }else{
+      upBody=sameTop
+        ? "You chose to explore other banks, and your own bank still wins: this is the best eligible card from "+bname+", where you have your account — and the best overall for your priority and spending. No second banking relationship needed."
         : profile.priority==="safety"
-          ? "Rule 1 applied: this is the safest eligible card from "+bname+", where you have your account, at "+fin.card.apr+"% interest a year — the same lowest rate as the best overall ("+shortName(res.best.card)+"). Your bank wins the tie, so no second banking relationship is needed."
+          ? "You chose to explore other banks, and your own bank still wins: this is the safest eligible card from "+bname+" at "+fin.card.apr+"% interest a year, with the lowest rate overall. No second banking relationship needed."
           : res.ownGap<=0
-            ? "Rule 1 applied: this is the best eligible card from "+bname+", where you have your account, and it earns at least as much as the best overall pick for your priority. No second banking relationship needed."
-            : "Rule 1 applied: this is the best eligible card from "+bname+", where you have your account. The best overall ("+shortName(res.best.card)+") is only "+inr(res.ownGap)+" a year ahead — inside the ₹3,000 margin — so we recommend your bank’s card instead of sending you to a new bank. Other-bank cards are shown at the bottom of this result as other options, with the extra amount each would save.",
-      rec:"Recommendation: card from your bank"};
+            ? "You chose to explore other banks, and your own bank still wins: this card from "+bname+" earns at least as much as the best overall pick for your priority. No second banking relationship needed."
+            : "You chose to explore other banks. The best overall pick for your priority ("+shortName(res.best.card)+") is "+inr(res.ownGap)+" a year ahead on raw net value, but after the close-enough and cheaper-card rules this "+bname+" card is the recommendation — your own bank still wins, so no second banking relationship is needed.";
+    }
+    return {tag:"UPGRADE",label:res.bankChoice==="present"?"In my present bank":"Explore other banks · your bank wins",head:"A card from "+bname+", your bank",body:upBody,rec:"Recommendation: card from your bank"};
   }
   var body;
   if(profile.bankId==="other"){
-    body="Your bank is not in our scored list, so Rule 1 cannot pick a card from it yet. This is the best scored card overall for your spending after the annual fee"+(fin.interestCost?" and interest":"")+".";
+    body="Your bank is not in our scored list, so there is no present-bank card we can honestly recommend yet. We explored other banks: this is the best scored card overall for your priority and spending after the annual fee"+(fin.interestCost?" and interest":"")+".";
   }else if(profile.bankId==="none"){
-    body="You don’t have a bank account yet, so there is no present bank to start from. This is the best scored card overall for your spending after the annual fee"+(fin.interestCost?" and interest":"")+".";
+    body="You don’t have a bank account yet, so there is no present bank to start from. We explored other banks: this is the best scored card overall for your priority and spending after the annual fee"+(fin.interestCost?" and interest":"")+".";
   }else if(res.ownStatus==="no-scored"&&res.ownBank){
-    body="Rule 1 checked first: your bank is "+res.ownBank.name.replace(/ \(.*\)/,"")+". We list "+catalogForBank(res.ownBank.id).length+" of its cards bank-wise, but none is scored in detail yet, so we cannot honestly recommend one from your bank. This is the best scored card overall — see your bank’s full list on its bank page.";
+    body="You chose to explore other banks. Your bank is "+ownName+"; we list "+catalogForBank(res.ownBank.id).length+" of its cards bank-wise, but none is scored in detail yet, so we cannot honestly recommend one from your bank. This is the best scored card overall for your priority — see your bank’s full list on its bank page.";
   }else if(res.ownStatus==="not-eligible"&&res.ownBank){
-    body="Rule 1 checked first: your bank is "+res.ownBank.name.replace(/ \(.*\)/,"")+", but its scored card needs a higher income band than you selected, so we do not recommend a card you are unlikely to be approved for. This is the best eligible card overall.";
+    body="You chose to explore other banks. Your bank is "+ownName+", but its scored card needs a higher income band than you selected, so we do not recommend a card you are unlikely to be approved for. This is the best eligible card overall for your priority.";
   }else if(res.ownStatus==="apr-unverified"&&res.ownBank){
-    body="Rule 1 checked first: your bank is "+res.ownBank.name.replace(/ \(.*\)/,"")+", but its scored card’s interest rate is not verified, and you may not pay the full bill — so we do not rank it until that rate is confirmed. This is the best card overall with a verified interest rate.";
+    body="You chose to explore other banks. Your bank is "+ownName+", but its scored card’s interest rate is not verified, and you may not pay the full bill — so we do not rank it until that rate is confirmed. This is the best card overall with a verified interest rate.";
   }else if(res.ownBest&&res.best){
     if(profile.priority==="safety"){
-      body="Rule 1 checked first: the safest card from your bank is "+shortName(res.ownBest.card)+" at "+res.ownBest.card.apr+"% interest a year. This card charges "+fin.card.apr+"% — lower — so for lowest-interest priority we recommend it instead.";
+      body="You chose to explore other banks. The safest card from your bank is "+shortName(res.ownBest.card)+" at "+res.ownBest.card.apr+"% interest a year. This card charges "+fin.card.apr+"% — lower — so for lowest-interest priority it wins. Your bank’s best is shown below for comparison.";
     }else if(profile.priority==="zerofee"&&res.ownBest.card.fee!==0){
-      body="Rule 1 checked first: your bank’s best card here ("+shortName(res.ownBest.card)+") charges "+inr(res.ownBest.card.fee)+" a year, and you asked for zero annual fee. This ₹0-fee card is the best fit.";
+      body="You chose to explore other banks. Your bank’s best card here ("+shortName(res.ownBest.card)+") charges "+inr(res.ownBest.card.fee)+" a year, and you asked for zero annual fee. This ₹0-fee card is the best fit overall; your bank’s best is shown below for comparison.";
     }else{
-      body="Rule 1 checked first: the best card from your bank is "+shortName(res.ownBest.card)+" at "+inr(res.ownBest.net)+" a year. This card earns "+inr(res.ownGap)+" a year more — more than the ₹3,000 own-bank margin — so only then do we recommend another bank.";
+      body="You chose to explore other banks. The best card from your bank is "+shortName(res.ownBest.card)+" at "+inr(res.ownBest.net)+" a year. This card saves "+inr(res.ownGap)+" a year more"+(res.ownGap>OWN_BANK_MARGIN?" — more than the ₹3,000 own-bank margin.":" — inside the ₹3,000 own-bank margin, so changing banks is a small gain; it is first only because you chose to explore.")+" Your bank’s best is shown below for comparison.";
     }
     if(res.present&&res.present.net!=null&&res.present.card.id!==fin.card.id&&profile.presentId.indexOf("listed:")!==0){
       body+=" It is also worth "+inr(fin.net-res.present.net)+" a year more than your present "+shortName(res.present.card)+".";
     }
   }else{
-    body="This card gives the highest annual value on your spending after the annual fee"+(fin.interestCost?" and interest":"")+".";
+    body="This card gives the best result for your priority on your spending after the annual fee"+(fin.interestCost?" and interest":"")+".";
   }
-  return {tag:"SHIFT",label:"Another bank, with the reason",head:"Highest net value",body:body,rec:"Recommendation: change card"};
+  return {tag:"SHIFT",label:"Explore other banks",head:"Best overall for your priority",body:body,rec:"Recommendation: card from another bank"};
 }
 function renderResult(){
   document.title="Your result | CardCompare";
   if(!profile.bankId){
     return '<section class="page"><div class="wrap"><div class="panel empty">'
-      +'<span class="eyebrow brand">Rule 1: your bank first</span>'
+      +'<span class="eyebrow brand">Your bank, your choice</span>'
       +'<h2 class="heading" style="margin-top:12px">First, your bank.</h2>'
-      +'<p>We recommend from the bank where you already have an account. Tell us that bank first — we do not guess it, and no card is recommended before that.</p>'
+      +'<p>Tell us the bank where you already have an account first — we do not guess it, and no card is recommended before that.</p>'
       +'<div style="margin-top:24px"><a class="btn btn-brand" id="result-pick-bank" href="#/find">Tell us your bank →</a></div>'
+      +'</div></div></section>';
+  }
+  if(!bankChoiceOf(profile)){
+    return '<section class="page"><div class="wrap"><div class="panel empty">'
+      +'<span class="eyebrow brand">Where do you want your card?</span>'
+      +'<h2 class="heading" style="margin-top:12px">Choose first.</h2>'
+      +bullets(["<b>In my present bank:</b> only your bank’s card can be the main recommendation.","<b>Explore other banks:</b> the best card overall for your priority can win, with your bank’s gap shown.","Neither is assumed."])
+      +'<div style="margin-top:24px"><a class="btn btn-brand" id="result-pick-choice" href="#/find">Choose where you want your card →</a></div>'
       +'</div></div></section>';
   }
   if(!hasSpend()){
@@ -1939,6 +2086,32 @@ function renderResult(){
       +'</div></div></section>';
   }
   var res=analyse(profile), fin=res.final;
+  if(!fin&&res.verdict==="OWN_UNAVAILABLE"){
+    var ownName=res.ownBank?res.ownBank.name.replace(/ \(.*\)/,""):"your bank";
+    var reason=res.ownStatus==="no-scored"
+      ? "We list "+catalogForBank(profile.bankId).length+" "+ownName+" cards bank-wise, but none is scored in detail yet, so we cannot honestly recommend one from your bank yet."
+      : res.ownStatus==="not-eligible"
+        ? "Its scored card needs a higher income band than you selected, so we do not recommend a card you are unlikely to be approved for."
+        : "Its scored card’s interest rate is not verified, and you may not pay the full bill, so we do not rank it until that rate is confirmed.";
+    var otherOpts=res.scored.filter(function(x){return x.card.bank!==profile.bankId;}).slice(0,3).map(function(x){
+      var xb=bankOf(x.card.bank);
+      return '<a class="panel mini" style="display:block" href="#/card/'+x.card.id+'"><span class="eyebrow muted">Other option · not the main recommendation</span>'
+        +'<h3 style="margin-top:10px">'+esc(shortName(x.card))+'</h3>'
+        +'<div class="muted" style="font-size:12.5px;margin-top:3px">'+esc(xb?xb.name.replace(/ \(.*\)/,""):"")+' · '+(x.card.fee===0?"₹0 annual fee":inr(x.card.fee)+" annual fee")+' · '+esc(networkLabel(x.card))+'</div>'
+        +'<div class="big tnum">'+inr(x.net)+'<span style="font-size:13px;color:var(--muted)"> / year</span></div></a>';
+    }).join("");
+    return '<section class="page"><div class="wrap"><div class="panel empty">'
+      +'<span class="eyebrow brand">In my present bank</span>'
+      +'<h2 class="heading" style="margin-top:12px">No present-bank recommendation yet.</h2>'
+      +'<p>You chose a card in your present bank (<b>'+esc(ownName)+'</b>). '+esc(reason)+' Because of your choice, another bank is <b>not</b> made the main recommendation.</p>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px"><a class="btn btn-brand" id="result-change-choice" href="#/find">Explore other banks instead →</a>'
+      +(res.ownBank?'<a class="btn btn-outline" href="#/bank/'+res.ownBank.id+'">See all '+esc(ownName)+' cards</a>':"")+'</div>'
+      +'</div>'
+      +(otherOpts?'<div style="margin-top:56px"><span class="eyebrow brand">Other-bank options</span>'
+        +'<h2 class="heading" style="font-size:clamp(26px,3vw,36px);margin-top:10px">Shown for comparison — not the main recommendation.</h2>'
+        +'<div class="grid3" style="margin-top:28px">'+otherOpts+'</div></div>':"")
+      +'</div></section>';
+  }
   if(!fin){
     return '<section class="page"><div class="wrap"><div class="panel empty"><h2 class="heading">No eligible card found</h2>'
       +'<p>Try raising your income band or lowering your spends.</p>'
@@ -1966,7 +2139,8 @@ function renderResult(){
     if(fin.effFee===0&&c.fee>0)waiverNote='<p class="muted" style="font-size:13.5px;line-height:1.6;margin:14px 0 0"><b style="color:var(--ink)">Fee waived.</b> Your '+inr(totalSpend(profile)*12)+' annual spend crosses the '+inr(c.waiver)+' waiver threshold, so the '+inr(c.fee)+' fee becomes ₹0.</p>';
     else if(fin.effFee>0)waiverNote='<p class="muted" style="font-size:13.5px;line-height:1.6;margin:14px 0 0">Spend '+(c.waiverExclusive?"more than ":"")+inr(c.waiver)+' in a year and the annual fee is waived. You’re '+inr((c.waiverExclusive?c.waiver+1:c.waiver)-totalSpend(profile)*12)+' short right now.</p>';
   }
-  var runners=res.scored.filter(function(x){return x.card.id!==c.id;}).slice(0,3).map(function(x){
+  var runnerPool=res.bankChoice==="present"?res.scored.filter(function(x){return x.card.bank===profile.bankId;}):res.scored;
+  var runners=runnerPool.filter(function(x){return x.card.id!==c.id;}).slice(0,3).map(function(x){
     return '<a class="runner" href="#/card/'+x.card.id+'"><span class="thumb">'+cardArt(x.card)+'</span>'
       +'<span style="flex:1;min-width:0"><span style="font-weight:600;display:block">'+esc(shortName(x.card))+'</span>'
       +'<span class="muted" style="font-size:12.5px">'+esc(networkLabel(x.card))+' · '+(x.card.fee===0?"no annual fee":inr(x.card.fee)+" fee")+(isUpi(x.card)?" · UPI ready":"")+(x.card.lounge?" · Lounge":"")+'</span></span>'
@@ -1975,13 +2149,14 @@ function renderResult(){
   var compareHref="#/compare?ids="+[c.id].concat(res.scored.filter(function(x){return x.card.id!==c.id;}).slice(0,2).map(function(x){return x.card.id;})).join(",");
   var assumed='<div class="deflist">'
     +'<div class="r"><dt>Your bank</dt><dd>'+(res.ownBank?esc(res.ownBank.name.replace(/ \(.*\)/,"")):(profile.bankId==="other"?"Not in our list":"No bank account yet"))+'</dd></div>'
+    +'<div class="r"><dt>Where you want your card</dt><dd>'+esc(bankChoiceLabel(profile))+'</dd></div>'
     +'<div class="r"><dt>Monthly spend</dt><dd>'+inr(totalSpend(profile))+'</dd></div>'
     +'<div class="r"><dt>Income band</dt><dd>'+INCOME_LABEL[profile.income]+'</dd></div>'
     +'<div class="r"><dt>Bill payment</dt><dd>'+(profile.payFull?"Full bill, on time":"Not always in full")+'</dd></div>'
     +'<div class="r"><dt>Priority</dt><dd>'+({rewards:"Max savings",zerofee:"Zero fee",safety:"Lowest interest"})[profile.priority]+'</dd></div></div>'
-    +bullets([esc(limitLine(profile))+".","A higher limit is still borrowed money.","Pay the full bill by the due date = no interest."],"small");
+    +bullets([esc(limitLine(profile))+".","A higher limit is still borrowed money.","<b>50-day rule:</b> pay the full bill by the due date and interest is ₹0.","Paying only the minimum due is a trap — interest keeps running on the rest."],"small");
   var others=[];
-  if(res.ownBest&&res.ownBest.card.id!==c.id)others.push(["Best from your bank",res.ownBest,"Rule 1 starting point: the best eligible card from "+(res.ownBank?res.ownBank.name.replace(/ \(.*\)/,""):"your bank")+", at "+inr(res.ownBest.net)+" a year."+(res.ownGap>OWN_BANK_MARGIN?" The recommendation above beats it by "+inr(res.ownGap)+" a year.":" The recommendation above was chosen for your priority.")]);
+  if(res.ownBest&&res.ownBest.card.id!==c.id)others.push(["Best from your bank · for comparison",res.ownBest,"The best eligible card from "+(res.ownBank?res.ownBank.name.replace(/ \(.*\)/,""):"your bank")+" for your priority, at "+inr(res.ownBest.net)+" a year."+(res.ownGap>0?" The recommendation above saves "+inr(res.ownGap)+" a year more"+(res.ownGap>OWN_BANK_MARGIN?" — more than the ₹3,000 own-bank margin.":" — inside the ₹3,000 own-bank margin."):"")]);
   if(res.safetyPick)others.push(["Safest pick",res.safetyPick,"Lowest interest at "+res.safetyPick.card.apr+"% a year, the card that costs you least if a month goes wrong."]);
   if(res.zeroFeePick)others.push(["Best ₹0-fee card",res.zeroFeePick,"No annual fee, ever, and still "+inr(res.zeroFeePick.net)+" a year back on your spending."]);
   if(res.upiPick)others.push(["Best for UPI",res.upiPick,"RuPay credit card that links to GPay / PhonePe, so scans and QR payments earn too."]);
@@ -1993,7 +2168,9 @@ function renderResult(){
   }).join("");
   var otherBankOptions="";
   if(profile.bankId&&profile.bankId!=="other"&&profile.bankId!=="none"&&res.ownBest&&c.bank===profile.bankId){
-    var otherBankCards=res.scored.filter(function(x){return x.card.bank!==profile.bankId;}).slice(0,3);
+    var otherBankCards=[];
+    if(res.otherPick)otherBankCards.push(res.otherPick);
+    res.scored.forEach(function(x){if(x.card.bank!==profile.bankId&&otherBankCards.length<3&&!otherBankCards.some(function(y){return y.card.id===x.card.id;}))otherBankCards.push(x);});
     if(otherBankCards.length){
       var otherBankRows=otherBankCards.map(function(x){
         var xb=bankOf(x.card.bank), diff=x.net-fin.net;
@@ -2009,7 +2186,9 @@ function renderResult(){
       }).join("");
       otherBankOptions='<div style="margin-top:56px"><span class="eyebrow brand">Other-bank options</span>'
         +'<h2 class="heading" style="font-size:clamp(26px,3vw,36px);margin-top:10px">Shown for comparison — not the main recommendation.</h2>'
-        +'<p class="muted" style="font-size:15px;line-height:1.65;margin:12px 0 0;max-width:760px">Your bank stays the recommendation: for savings, another bank is recommended only when it saves more than ₹3,000 a year over your bank’s best card for your priority. These other-bank cards are other options to see, with the extra amount each would save over the recommendation above.</p>'
+        +'<p class="muted" style="font-size:15px;line-height:1.65;margin:12px 0 0;max-width:760px">'+(res.bankChoice==="present"
+          ? 'You chose a card in your present bank, so your bank stays the main recommendation even if another bank saves more than ₹3,000 a year. These other-bank cards are other options to see at the bottom, with the extra amount each would save over the recommendation above.'
+          : 'You explored other banks and your own bank still wins. These other-bank cards are shown for comparison, with the amount each would save over the recommendation above.')+'</p>'
         +'<div class="grid3" style="margin-top:28px">'+otherBankRows+'</div></div>';
     }
   }
@@ -2028,7 +2207,7 @@ function renderResult(){
   var safetyBlock="";
   if(!profile.payFull){
     safetyBlock='<div class="alert danger" style="margin-top:28px;padding:22px 24px"><b>Safety first, read this before your card.</b>'
-      +bullets(["You may not pay the full bill.","Typical interest for your spending: about <b>"+inr(res.typicalInterest)+" a year</b>.","That is more than most cards return in rewards.","If money is tight most months, waiting is a reasonable choice."],"small")+'</div>';
+      +bullets(["You may not pay the full bill.","Typical interest for your spending: about <b>"+inr(res.typicalInterest)+" a year</b>. It is included in every number below.","That is more than most cards return in rewards.","<b>Minimum-due trap:</b> paying only the minimum due keeps interest running on the rest of the bill.","<b>50-day rule:</b> pay the full bill by the due date and interest is ₹0.",(res.safetyPick?"Safest pick: <b>"+esc(shortName(res.safetyPick.card))+"</b> at "+res.safetyPick.card.apr+"% interest a year — shown below as the safest option.":""),"If money is tight most months, waiting is a reasonable choice."].filter(Boolean),"small")+'</div>';
   }
   var extraVs="";
   if(res.present&&res.present.net!=null&&res.present.card.id!==c.id){
@@ -2039,8 +2218,8 @@ function renderResult(){
   return '<section class="page"><div class="wrap">'
     +'<div class="result-head"><div><span class="eyebrow brand">Your result</span>'
     +'<h1>'+esc(v.rec)+'</h1>'
-    +'<p class="lead">Based on '+inr(totalSpend(profile))+'/month spend · calculated with our published method. <a class="textlink" style="font-size:15px" href="#/methodology">How we score</a></p>'
-    +'<div class="mobile-simple">'+bullets(["<b>"+esc(shortName(fin.card))+"</b> is the pick for you.","You save about <b>"+inr(fin.net)+" a year</b>, after the fee.","Pay the full bill on time: interest stays ₹0."])+'</div></div>'
+    +'<p class="lead">You chose: <b>'+esc(bankChoiceLabel(profile))+'</b> · based on '+inr(totalSpend(profile))+'/month spend · calculated with our published method. <a class="textlink" style="font-size:15px" href="#/methodology">How we score</a></p>'
+    +'<div class="mobile-simple">'+bullets(["<b>"+esc(shortName(fin.card))+"</b> is the pick for you.","You save about <b>"+inr(fin.net)+" a year</b>, after the fee.","<b>50-day rule:</b> pay the full bill on time and interest stays ₹0."])+'</div></div>'
     +'<div class="result-actions"><a class="btn btn-outline" href="#/find">Edit answers</a>'
     +'<button type="button" class="btn btn-outline" id="copy-link">'+(linkCopied?"✓ Result copied":"Copy result")+'</button>'
     +'<a class="btn btn-outline" id="wa-share" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent("My credit card result: "+shortName(c)+", "+inr(fin.net)+" a year for my spending.")+'">Share on WhatsApp</a>'
@@ -2081,11 +2260,12 @@ function renderResult(){
     +bar("Interest",fin.interestCost,"int",inr(fin.interestCost))
     +'<div class="total-row"><span style="font-weight:600">Net for you</span><span class="tnum" style="font-size:20px;font-weight:600;color:var(--brand)">'+inr(fin.net)+' / year</span></div>'
     +waiverNote+'</div>'
-    +'<div class="panel"><span class="eyebrow muted">Other good cards</span><div style="margin-top:8px">'+runners+'</div>'
+    +'<div class="panel"><span class="eyebrow muted">'+(res.bankChoice==="present"?"Other cards from your bank":"Other good cards")+'</span><div style="margin-top:8px">'+(runners||'<p class="muted" style="font-size:14px;line-height:1.6;margin:8px 0 0">No other scored card from your bank is eligible for these answers. Other-bank options are at the bottom of this result.</p>')+'</div>'
     +'<a class="btn btn-outline" style="margin-top:16px" href="'+compareHref+'">Compare these side by side</a></div></div>'
     +'<div class="panel" style="margin-top:20px"><span class="eyebrow muted">What we assumed</span>'+expand("See what we assumed",'<div style="margin-top:8px">'+assumed+'</div>')+'</div>'
-    +'<div style="margin-top:56px"><span class="eyebrow brand">Other answers worth knowing</span>'
+    +'<div style="margin-top:56px"><span class="eyebrow brand">'+(res.bankChoice==="present"?"Other options · not the main recommendation":"Other answers worth knowing")+'</span>'
     +'<h2 class="heading" style="font-size:clamp(26px,3vw,36px);margin-top:10px">The same maths, other priorities.</h2>'
+    +(res.bankChoice==="present"?'<p class="muted" style="font-size:15px;line-height:1.65;margin:12px 0 0;max-width:760px">You chose your present bank, so anything from another bank below is only another option to see — not the main recommendation.</p>':"")
     +expand("See other good cards",'<div class="grid4" style="margin-top:28px">'+otherCards+'</div>')+'</div>'
     +otherBankOptions
     +'<div style="margin-top:56px"><span class="eyebrow brand">Full ranking</span>'
@@ -2109,6 +2289,10 @@ function wireResult(){
   if(rpb)rpb.addEventListener("click",function(){findStep=1;});
   var rsb=document.getElementById("result-set-spending");
   if(rsb)rsb.addEventListener("click",function(){findStep=2;});
+  var rpc=document.getElementById("result-pick-choice");
+  if(rpc)rpc.addEventListener("click",function(){findStep=3;});
+  var rcc=document.getElementById("result-change-choice");
+  if(rcc)rcc.addEventListener("click",function(){findStep=3;});
   wireCompareButtons(document);
   var rt=document.getElementById("rank-toggle");
   if(rt)rt.addEventListener("click",function(){rankingExpanded=!rankingExpanded;render();});
@@ -2406,7 +2590,7 @@ function renderBanks(params){
       +(filtered.length?groups:'<div class="panel empty" style="margin-top:30px"><h2 class="heading">No card matches those choices.</h2><p>Try another card type or bank, clear the search, or remove the UPI, lounge and reward-type choices.</p><div style="margin-top:20px"><button type="button" class="btn btn-dark" style="padding:12px 24px" data-clear-filters>Clear all choices</button></div></div>')
       :directory)
     +(popularBlock?'<div style="margin-top:56px">'+popularBlock+'</div>':"")
-    +'<div style="margin-top:56px">'+ctaBlock("Calculate the result for your spending","If a card from your own bank is within ₹3,000 a year of the best result, we recommend it.","Find my card","#/find")+'</div>'
+    +'<div style="margin-top:56px">'+ctaBlock("Calculate the result for your spending","Choose a card in your present bank, or explore other banks — the recommendation follows your choice.","Find my card","#/find")+'</div>'
     +'</div></section>';
 }
 function wireBanks(){
@@ -2588,8 +2772,8 @@ function compareSuggestions(){
     if(label&&labels[x.card.id].indexOf(label)<0)labels[x.card.id].push(label);
     if(!picks.some(function(y){return y.card.id===x.card.id;}))picks.push(x);
   }
-  add(res.ownBest,"Best from your bank · start here");
-  add(res.final,!profile.bankId?"Best overall":(res.verdict==="SHIFT"&&res.ownBest&&res.ownGap>OWN_BANK_MARGIN?"Recommended overall · beats your bank by "+inr(res.ownGap)+"/yr":"Recommended for your choice"));
+  add(res.ownBest,res.bankChoice==="present"?"Best from your present bank":"Best from your bank · for comparison");
+  if(bankChoiceOf(profile))add(res.final,res.bankChoice==="present"?"Recommended · in my present bank":(res.verdict==="SHIFT"&&res.ownBest?"Recommended overall · saves "+inr(res.ownGap)+"/yr more than your bank":"Recommended · explore other banks"));
   add(res.bestOverall,"Highest raw saving");
   if(profile.priority==="zerofee"||!profile.payFull)add(res.zeroFeePick,"Best ₹0-fee card");
   if(profile.priority==="safety"||!profile.payFull)add(res.safetyPick,"Safest · lowest interest");
@@ -2623,8 +2807,8 @@ function renderCompare(params){
   var assumptionLine=!hasSpend()
     ? "Your spending starts at ₹0 and nothing is pre-filled. Set your amounts in Find my card — suggestions and net savings are calculated only from what you set."
     : profileAnswered
-    ? "Based on your answers: "+inr(totalSpend(profile))+"/month spending · income "+INCOME_LABEL[profile.income]+" · priority "+({rewards:"most rewards",zerofee:"zero annual fee",safety:"lowest interest"})[profile.priority]+" · purpose "+profile.purpose+" · "+(profile.payFull?"pays full bill":"may not pay full bill")+(ownBank?" · your bank "+ownBank.name.replace(/ \(.*\)/,"")+" (suggestions start there)":profile.bankId==="other"?" · your bank is not in our scored list":profile.bankId==="none"?" · no bank account yet":" · your bank not told yet, so these are not own-bank-first yet")
-    : "Based on the spending you set: "+inr(totalSpend(profile))+"/month. Tell us your bank first in Find my card — suggestions then start from your bank.";
+    ? "Based on your answers: "+inr(totalSpend(profile))+"/month spending · income "+INCOME_LABEL[profile.income]+" · priority "+({rewards:"most rewards",zerofee:"zero annual fee",safety:"lowest interest"})[profile.priority]+" · purpose "+profile.purpose+" · "+(profile.payFull?"pays full bill":"may not pay full bill")+(ownBank?" · your bank "+ownBank.name.replace(/ \(.*\)/,"")+" · where you want your card: "+bankChoiceLabel(profile).toLowerCase():profile.bankId==="other"?" · your bank is not in our scored list, so we explore other banks":profile.bankId==="none"?" · no bank account yet, so we explore other banks":" · your bank not told yet")
+    : "Based on the spending you set: "+inr(totalSpend(profile))+"/month. Tell us your bank and where you want your card in Find my card — suggestions then follow your choice.";
   var suggestionCards=suggestion.picks.map(function(x){
     var c=x.card,b=bankOf(c.bank),labs=suggestion.labels[c.id]||[];
     var isBest=suggestion.res.final&&c.id===suggestion.res.final.card.id;
@@ -2654,7 +2838,7 @@ function renderCompare(params){
     : '<div style="margin-top:36px"><span class="eyebrow brand">Suggested for you</span>'
       +'<h2 class="heading" style="font-size:clamp(26px,3vw,36px);margin-top:10px">Compare these first.</h2>'
       +'<p class="muted" style="font-size:15px;line-height:1.65;margin:12px 0 0;max-width:860px">'+esc(assumptionLine)+'</p>'
-      +(!profile.bankId?'<div style="margin-top:18px"><a class="btn btn-brand" href="#/find">First, tell us your bank →</a></div>':"")
+      +(!profile.bankId?'<div style="margin-top:18px"><a class="btn btn-brand" href="#/find">First, tell us your bank →</a></div>':!bankChoiceOf(profile)?'<div style="margin-top:18px"><a class="btn btn-brand" href="#/find">Choose where you want your card →</a></div>':"")
       +'<div class="grid4" style="margin-top:26px">'+suggestionCards+'</div>'
       +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><button type="button" class="btn btn-dark" style="padding:12px 20px" id="compare-suggestions">Compare the top 3 suggestions side by side</button>'
       +'<a class="btn btn-outline" href="#/result">Open my full result</a></div></div>';
@@ -3244,7 +3428,8 @@ var GUIDE_FAQ=[
  ["Will checking my own score hurt it?","No. Checking your own score is a “soft” check. Only a bank’s application is a hard inquiry, and we never run one."],
  ["Is a lifetime-free card really free?","Yes, if you pay every bill in full and on time. Fees for late payment, cash withdrawal and forex still apply, they are not “free” transactions."],
  ["Can I have two cards?","Yes, and it can help: a RuPay card for UPI and a Visa/Mastercard for travel. Start with one until the habit is automatic."],
- ["Does a credit card build my score if I never use it?","Only if the account is active and paid. A card you never touch slowly stops contributing."]
+ ["Does a credit card build my score if I never use it?","Only if the account is active and paid. A card you never touch slowly stops contributing."],
+ ["Should I take a card from my present bank or explore other banks?","That is your choice in Find my card, and neither is assumed. Choose “In my present bank” if you want only your own bank’s best card as the main recommendation; other banks then appear at the bottom as other options. Choose “Explore other banks” if you want the best card overall for your priority and spending; we still show your bank’s best card and how much more the winner saves."]
 ];
 function renderGuide(){
   document.title="Beginner guide to credit cards in India | CardCompare";
@@ -3335,13 +3520,13 @@ function wireGuide(){
 }
 /* ---------- Methodology ---------- */
 var RULES_FULL=[
- ["Your priority decides the ranking","The priority you select determines which card is recommended."],
- ["Safety before savings","If you may not pay in full, interest comes first. Rewards never justify debt."],
+ ["Your priority decides the ranking","First, where you want your card: in your present bank, or explore other banks. Then your priority — most rewards, zero fee, or lowest interest — decides which card wins inside that choice."],
+ ["Safety before savings","If you may not pay in full, we warn you first, include interest in the maths, explain the minimum-due trap, and show the safest card. Rewards never justify debt."],
  ["No CIBIL, no jargon","We never ask for your score, name, phone or email. Plain words only."],
  ["One published formula","Rewards minus annual fee minus interest. The same calculation for every scored card."],
  ["Close enough? The cheaper card wins","Within ₹1,000 a year, we hand you the card with the lower annual fee."],
  ["Eligibility checked before recommending","A card you are unlikely to be approved for is never recommended."],
- ["Rule 1: your bank first, but never trapped","We ask where you already have an account before recommending. If your bank’s best eligible scored card is within ₹3,000 a year of the best overall, we recommend your bank’s card. Only when another bank beats it by more than ₹3,000 — or your bank has no scored, eligible card — do we recommend elsewhere, and we show the gap or the reason. Other-bank cards are still shown at the bottom of the result as other options, with the extra amount each would save."],
+ ["Your bank, your choice — never trapped","We ask where you already have an account, then where you want your card. “In my present bank”: only your bank’s best eligible scored card can be the main recommendation, even if another bank saves more than ₹3,000 a year; other banks are shown at the bottom as other options with the extra amount. “Explore other banks”: the best card overall for your priority can win, with your bank’s best and the gap shown honestly, including when your own bank still wins. Neither choice is assumed; no account or a bank outside our scored list follows the explore path, stated plainly."],
  ["Official bank data and official links only","Fees and rates come from bank pages, MITCs and Key Fact Statements."],
  ["Points counted at real value","A point is worth what you can actually redeem it for, not the headline number."],
  ["Benefits are perks, not money","Lounge visits and vouchers are shown, never added to your savings."],
@@ -3350,7 +3535,8 @@ var RULES_FULL=[
 ];
 function renderMethodology(anchor){
   document.title="How we score | CardCompare";
-  var mp=hasSpend()?profile:EXAMPLE_PROFILE;
+  var useOwn=useOwn&&profile.bankId&&bankChoiceOf(profile);
+  var mp=useOwn?profile:EXAMPLE_PROFILE;
   var res=analyse(mp), fin=res.final;
   var worked="";
   if(fin){
@@ -3359,24 +3545,24 @@ function renderMethodology(anchor){
       return '<tr><td>'+esc(cat.label)+'</td><td class="num-r">'+inr(mp.spends[i])+'</td><td class="num-r">'+pct(c.rates[i])+'</td><td class="num-r">'+inr(categoryReward(c,mp,i))+'</td></tr>';
     }).join("");
     worked='<div class="panel" style="margin-top:36px"><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">'
-      +'<h2 class="heading" style="font-size:22px">'+(hasSpend()?"Worked example, your numbers":"Worked example")+'</h2>'
-      +'<a class="textlink" style="font-size:13.5px" href="#/find">'+(hasSpend()?"Change my answers":"Set my spending")+'</a></div>'
-      +'<p class="muted" style="font-size:14px;margin:12px 0 0">'+esc(shortName(c))+' · '+(hasSpend()?"":"example spends of ")+inr(totalSpend(mp))+'/month · Income band '+INCOME_LABEL[mp.income]+' · '+(mp.payFull?"pays in full":"may not pay in full")+(hasSpend()?"":" · your own spending starts at ₹0")+'</p>'
+      +'<h2 class="heading" style="font-size:22px">'+(useOwn?"Worked example, your numbers":"Worked example")+'</h2>'
+      +'<a class="textlink" style="font-size:13.5px" href="#/find">'+(useOwn?"Change my answers":"Set my spending")+'</a></div>'
+      +'<p class="muted" style="font-size:14px;margin:12px 0 0">'+esc(shortName(c))+' · '+(useOwn?"":"example spends of ")+inr(totalSpend(mp))+'/month · Income band '+INCOME_LABEL[mp.income]+' · '+(mp.payFull?"pays in full":"may not pay in full")+(useOwn?"":" · your own spending starts at ₹0")+'</p>'
       +'<div style="overflow-x:auto;margin-top:12px"><table class="plain"><thead><tr><th>Category</th><th class="num-r">Spend / mo</th><th class="num-r">Rate</th><th class="num-r">Back / mo</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
       +'<div class="side-rows">'
       +'<div class="r"><span>Rewards for the year (after the monthly cap)</span><span class="tnum">'+inr(fin.rewardsYear)+'</span></div>'
-      +'<div class="r"><span>Annual fee'+(fin.effFee===0&&c.fee>0?' (waived, '+(hasSpend()?"you spend ":"example spends ")+inr(totalSpend(mp)*12)+' a year)':"")+'</span><span class="tnum">−'+inr(fin.effFee)+'</span></div>'
+      +'<div class="r"><span>Annual fee'+(fin.effFee===0&&c.fee>0?' (waived, '+(useOwn?"you spend ":"example spends ")+inr(totalSpend(mp)*12)+' a year)':"")+'</span><span class="tnum">−'+inr(fin.effFee)+'</span></div>'
       +'<div class="r"><span>Interest ('+(mp.payFull?"paid in full":"~half the bill carried at "+c.apr+"%")+')</span><span class="tnum">−'+inr(fin.interestCost)+'</span></div>'
-      +'<div class="r" style="border-bottom:0"><span style="font-weight:600">'+(hasSpend()?"Net value for you":"Net value in this example")+'</span><span class="tnum" style="font-weight:600;color:var(--brand);font-size:17px">'+inr(fin.net)+' a year</span></div></div></div>';
+      +'<div class="r" style="border-bottom:0"><span style="font-weight:600">'+(useOwn?"Net value for you":"Net value in this example")+'</span><span class="tnum" style="font-weight:600;color:var(--brand);font-size:17px">'+inr(fin.net)+' a year</span></div></div></div>';
   }
   var chosen=[
-    ["Rule 1: your bank first","We ask where you already have an account before any recommendation. Your bank’s best eligible scored card is compared with the best overall: within ₹3,000 a year, your bank wins. A gap bigger than ₹3,000, or no scored eligible card at your bank, is the only reason we recommend another bank — with the gap or reason shown."],
+    ["Where do you want your card?","Before any recommendation we ask your present bank, then your choice. Present bank: only that bank’s best eligible scored card can be the main recommendation. Explore other banks: the best overall for your priority can win, with your bank’s best and the gap shown. Neither is assumed, and the result is gated until you choose."],
     ["Eligibility first","Cards whose verified minimum income is above your band are removed, unless they are FD-backed. Where eligibility is not verified, the card stays in with a clear caution to confirm with the bank."],
-    ["Your priority decides the pool","Max savings → highest net. Zero fee → only ₹0 cards. Lowest interest → the lowest APR, with net value as the tie-break."],
+    ["Your priority decides the pool","Inside your bank choice: max savings → highest net after fee and interest. Zero fee → ₹0 cards (if your present bank has none scored, we say so plainly instead of pretending). Lowest interest → the lowest APR, then lower fee, then net value."],
     ["Beginners are protected","If your purpose is a first card or building credit history, super-premium cards are taken out of the running."],
     ["Network tie-break","Travel and first-card answers prefer Visa/Mastercard (abroad) or RuPay (UPI), but only when the rival is within ₹1,000 a year."],
     ["The fairness rule","If a cheaper card is within ₹1,000 a year of the top earner, the cheaper card wins. A smaller fee is a smaller commitment."],
-    ["The verdict","KEEP if your current card is close to the best — within ₹1,000, or your bank’s best inside the ₹3,000 own-bank margin. UPGRADE if your own bank’s best card is within ₹3,000 a year of the best overall. Otherwise SHIFT, and we show you exactly how much more the other bank earns, or why your bank could not be recommended."]
+    ["The verdict","KEEP if your current card is close enough — within ₹1,000 of the best for your choice. Present-bank mode recommends your bank’s best eligible card and puts other banks at the bottom as other options, with the extra amount. Explore mode recommends the best overall for your priority and shows your bank’s best and the gap; a gap inside ₹3,000 a year is called out as a small gain from changing banks, and if your own bank wins we say so."]
   ].map(function(s){
     return '<div class="panel mini"><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div>';
   }).join("");
@@ -3568,7 +3754,7 @@ function wireLanding(){
 var NAV=[["#/find","Find my card","/find"],["#/banks","Banks","/banks"],["#/networks","Networks","/networks"],["#/compare","Compare","/compare"],["#/guide","Beginner guide","/guide"],["#/methodology","How we score","/methodology"]];
 function updateMyResult(){
   var res=analyse(profile);
-  var amt=(profile.bankId&&hasSpend()&&res.final)?Math.max(0,Math.round(res.final.net)):0;
+  var amt=(profile.bankId&&bankChoiceOf(profile)&&hasSpend()&&res.final)?Math.max(0,Math.round(res.final.net)):0;
   var el=document.getElementById("my-result-amt");
   if(el)el.textContent=amt>0?inr(amt)+"/yr":"";
 }
